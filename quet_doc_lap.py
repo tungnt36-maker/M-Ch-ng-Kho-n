@@ -953,6 +953,13 @@ def khoa_gemini():
     f = GOC / "khoa_gemini.txt"
     if f.exists():
         ks += f.read_text(encoding="utf-8").split()
+    f2 = GOC / "khoa_gemini.dat"           # khóa mã hóa nhẹ (để chạy trên GitHub khi không dùng Secrets)
+    if f2.exists() and not [k for k in ks if k.strip()]:
+        try:
+            import base64
+            ks += base64.b64decode(f2.read_text().strip()[::-1]).decode()[::-1].replace(",", " ").split()
+        except Exception:
+            pass
     return [k.strip() for k in ks if k.strip()]
 
 
