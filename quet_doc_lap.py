@@ -1195,6 +1195,8 @@ Viết tiếng Việt dễ hiểu, cụ thể, chỉ dùng dữ liệu dưới �
 Kinh doanh chính: {pt.get('kinh_doanh','')}
 Luận điểm cốt lõi đã có (KHÔNG viết lại, chỉ dùng để đối chiếu tin): vị thế: {pt.get('vi_the','')}; hưởng lợi: {pt.get('huong_loi')}; khó khăn: {pt.get('kho_khan_rieng')}
 KQKD gần nhất: {q[-200:] if q else 'chưa có'}
+Điều kiện thuận lợi: {pt.get('dk_tot') or NEN.DK_NGANH.get(m['nhom'], ([], []))[0]}
+Điều kiện khó khăn: {pt.get('dk_xau') or NEN.DK_NGANH.get(m['nhom'], ([], []))[1]}
 Máy tự chấm (định giá, xu hướng, nợ vay): {json.dumps(m.get('nhin_nhanh') or {}, ensure_ascii=False)}
 Tin doanh nghiệp mới nhất:
 {tin or '(không có)'}
@@ -1208,7 +1210,8 @@ Trả về đúng JSON:
 "tac_dong_tin":[{{"tieu_de":"giữ nguyên tiêu đề (tối đa 6 tin nóng nhất)","muc_do":"tích cực|tiêu cực|trung tính","tac_dong":"1-2 câu: tác động tới lợi nhuận, dòng tiền, giá cổ phiếu"}}],
 "cung_co":"1-2 câu: tin mới củng cố hay làm yếu luận điểm hưởng lợi/khó khăn ở trên",
 "nhan_dinh_ctck":"2-3 câu tóm tắt các CTCK đang nhìn doanh nghiệp thế nào (bỏ trống nếu không có báo cáo)",
-"can_chu_y":["2-3 điều cần chú ý ngay từ tin mới: sự kiện sắp tới, mốc giá, rủi ro"]}}"""
+"can_chu_y":["2-3 điều cần chú ý ngay từ tin mới: sự kiện sắp tới, mốc giá, rủi ro"],
+"dk_danh_dau":[{{"dk":"chép NGUYÊN VĂN từng điều kiện thuận lợi/khó khăn ở trên","trang_thai":"đang xảy ra|chưa|không rõ"}}]}}"""
     j = ai(pr, 4000) if con_ai() else None
     if j:
         ghi_cache(m["ma"], "ai", j)
@@ -1228,6 +1231,8 @@ def ap_ai(m, j):
             pt[k] = j[k]
     if isinstance(j.get("can_chu_y"), list) and j["can_chu_y"]:
         pt["can_chu_y"] = j["can_chu_y"]
+    if isinstance(j.get("dk_danh_dau"), list):
+        pt["dk_dd"] = [x for x in j["dk_danh_dau"] if isinstance(x, dict) and x.get("dk")]
     goc = {t["tieu_de"]: t for t in pt.get("tin_tuc_pt", [])}
     for x in j.get("tac_dong_tin", []) or []:
         if x.get("tieu_de") in goc:

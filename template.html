@@ -485,9 +485,9 @@ function chiTiet(m){
   <p style="margin:0;color:var(--mute)">${esc(m.gioi_thieu)}</p>
   ${nhinNhanh(m)}
   ${pt.kinh_doanh?`<div class="muc kd"><h4>💼 Kinh doanh chính – bán gì, cho ai, lời từ đâu</h4><div>${esc(pt.kinh_doanh)}</div></div>`:""}
-  <div class="muc"><h4>🌐 Vĩ mô & chính sách tác động</h4>${vmBaBuoc(m.nhom) || (pt.chinh_sach?`<div class="warn">${esc(pt.chinh_sach)}</div>`:"") + li(ng.vi_mo)}</div>
   <div class="muc"><h4>🏭 Ngành làm gì & đang ở đâu trong chu kỳ</h4><div>${esc(ns.lam_gi||ng.lam_gi||"")}</div>
     ${ns.chu_ky?`<div class="why" style="margin-top:8px"><b>Chu kỳ ngành:</b> ${esc(ns.chu_ky)}</div>`:""}</div>
+  <div class="muc"><h4>🌐 Vĩ mô & chính sách tác động</h4>${vmBaBuoc(m.nhom) || (pt.chinh_sach?`<div class="warn">${esc(pt.chinh_sach)}</div>`:"") + li(ng.vi_mo)}</div>
   ${pt.vi_the?`<div class="muc"><h4>🏢 Vị thế & trọng tâm của ${m.ma}</h4><div class="why">${esc(pt.vi_the)}</div></div>`:""}
   ${dieuKien(m)}
   <div class="muc"><h4>👍 Điểm hưởng lợi</h4>${li(pt.huong_loi||pt.thuan_loi)}
@@ -536,14 +536,7 @@ function nhinNhanh(m){
   const ngan = (t, n=115) => { t = String(t||"").split(/(?<=[.;])\s/)[0].replace(/[.;]$/,""); return t.length > n ? t.slice(0, n).replace(/\s\S*$/,"") + "…" : t; };
   const y = (ic, ten, txt) => txt ? `<li><i>${ic} ${ten}</i>${txt}</li>` : "";
   const nn = n, d0 = nn.dinh_gia, x0 = nn.xu_huong;
-  let tot = 0, xau = 0;
-  if (d0) /Rẻ/.test(d0.muc) ? tot++ : /Đắt/.test(d0.muc) && xau++;
-  if (x0) x0.muc==="Tăng" ? tot++ : x0.muc==="Giảm" && xau++;
-  if (ql && ql.gln!=null) ql.gln>=10 ? tot++ : ql.gln<0 && xau++;
-  if (dt && dt.so_ctck) dt.mua > dt.ban + dt.giu ? tot++ : dt.ban > dt.mua && xau++;
-  if (kn.r5!=null) kn.r5>0 ? tot++ : kn.r5<0 && xau++;
-  const tong = tot + xau, ket = !tong ? "" : tot>=xau+2 ? `<b class="tang">Nghiêng tích cực</b> – ${tot} tín hiệu tốt, ${xau} xấu`
-    : xau>=tot+2 ? `<b class="giam">Nghiêng thận trọng</b> – ${xau} tín hiệu xấu, ${tot} tốt` : `<b>Trung tính</b> – ${tot} tốt, ${xau} xấu`;
+  const dg0 = danhGia(m), ket = dg0.ket + (dg0.canh.length ? `<div class="note" style="color:#c8102e;margin-top:4px">⚠️ ${dg0.canh.map(esc).join(" · ")}</div>` : "");
   const tinNong = pt.tom_tat_tin ? esc(ngan(pt.tom_tat_tin, 140))
     : tin ? `${esc(ngan(tin.tieu_de, 110))}${tin.muc_do?` <span class="pill ${tin.muc_do==="tích cực"?"r":tin.muc_do==="tiêu cực"?"d":"n"}">${esc(tin.muc_do)}</span>`:""}` : "";
   const l = [
@@ -562,15 +555,40 @@ function nhinNhanh(m){
     ${l?`<ul class="ych">${l}</ul>`:""}${tiles.length?`<details class="nnd"><summary>Xem bảng chấm điểm</summary><div class="nng">${tiles.join("")}</div></details>`:""}</div>`;
 }
 
+// ---------------- chấm điểm chung (1 cách tính cho cả trang)
+function danhGia(m){
+  const n = m.nhin_nhanh||{}, q = m.kqkd||[], ql = q[q.length-1], kn = m.khoi_ngoai||{}, dt = (m.ctck||{}).dong_thuan;
+  const tins = ((m.pt||{}).tin_tuc_pt||[]).filter(t => !t.nganh);
+  let diem = 0, co = 0; const tot = [], xau = [], canh = [];
+  const cho = (v, ten) => { co++; diem += v; if (v > 0) tot.push(ten); else if (v < 0) xau.push(ten); };
+  if (ql && ql.gln!=null) cho(ql.gln >= 20 ? 2 : ql.gln >= 10 ? 1 : ql.gln <= -20 ? -2 : ql.gln < 0 ? -1 : 0, "lợi nhuận");
+  if (n.xu_huong) cho(n.xu_huong.muc==="Tăng" ? 2 : n.xu_huong.muc==="Giảm" ? -2 : 0, "xu hướng giá");
+  if (n.dinh_gia) cho(/rẻ/i.test(n.dinh_gia.muc) ? 1 : /đắt/i.test(n.dinh_gia.muc) ? -1 : 0, "định giá");
+  if (dt && dt.so_ctck) cho(dt.mua > dt.ban + dt.giu ? 1 : dt.ban > dt.mua ? -1 : 0, "CTCK");
+  if (kn.r5!=null) cho(kn.r5 > 0 ? 1 : kn.r5 < 0 ? -1 : 0, "khối ngoại");
+  if (tins.length) { const a = tins.filter(t => t.muc_do==="tích cực").length, b = tins.filter(t => t.muc_do==="tiêu cực").length; cho(a > b ? 1 : b > a ? -1 : 0, "tin tức"); }
+  const re = n.dinh_gia && /rẻ/i.test(n.dinh_gia.muc), dat = n.dinh_gia && /đắt/i.test(n.dinh_gia.muc);
+  if (re && ql && ql.gln!=null && ql.gln < 0) canh.push("Rẻ nhưng lãi đang giảm – cẩn thận bẫy giá rẻ (rẻ vì kinh doanh xấu đi)");
+  if (dat && ql && ql.gln!=null && ql.gln >= 20) canh.push("Đắt nhưng lãi tăng mạnh – thị trường đang trả giá cao cho tăng trưởng");
+  if (n.xu_huong && n.xu_huong.muc==="Giảm" && re) canh.push("Giá còn đang giảm – rẻ có thể còn rẻ hơn, chờ giá ngừng giảm");
+  const muc = !co ? "" : diem >= 3 ? "tot" : diem <= -3 ? "xau" : "giua";
+  const chu = {tot:"Nghiêng thuận lợi", xau:"Nghiêng khó khăn", giua:"Giằng co"}[muc] || "";
+  const ket = !co ? "" : `<b class="${muc==="tot"?"tang":muc==="xau"?"giam":""}">${chu}</b> (điểm ${diem>0?"+":""}${diem})`
+    + (tot.length?` · tốt: ${tot.join(", ")}`:"") + (xau.length?` · xấu: ${xau.join(", ")}`:"");
+  return {diem, muc, ket, canh};
+}
+
 // ---------------- thuận lợi khi nào / khó khăn khi nào / hiện tại ra sao
 function dieuKien(m){
   const pt = m.pt||{}, dn = (D.dk_nganh||{})[m.nhom]||[[],[]], ns = (D.nganh_sau||{})[m.nhom]||{};
   const tot = pt.dk_tot && pt.dk_tot.length ? pt.dk_tot : dn[0], xau = pt.dk_xau && pt.dk_xau.length ? pt.dk_xau : dn[1];
   if (!(tot||[]).length && !(xau||[]).length) return "";
+  const DD = {}; (pt.dk_dd||[]).forEach(x => { if (x && x.dk) DD[x.dk.trim()] = x.trang_thai; });
+  const dau = x => { const t = DD[x.trim()]; return !t ? "" : /đang/.test(t) ? ' <span class="pill r">🟢 đang xảy ra</span>' : /chưa/.test(t) ? ' <span class="pill n">⚪ chưa</span>' : ""; };
   const n = m.nhin_nhanh||{}, q = m.kqkd||[], ql = q[q.length-1], qt = q[q.length-2], kn = m.khoi_ngoai||{}, td = m.tu_doanh||{}, g = m.gia_dl||{};
   const dt = (m.ctck||{}).dong_thuan, tins = (pt.tin_tuc_pt||[]).filter(t => !t.nganh);
   const ht = [], s1 = t => String(t||"").split(/(?<=\.)\s/)[0];
-  let cong = 0, tru = 0; const dem = (ok, xauv) => { if (ok) cong++; else if (xauv) tru++; };
+  const dem = () => {};
   if (ns.chu_ky) ht.push(`<b>Ngành:</b> ${esc(s1(ns.chu_ky))}`);
   if (ql && ql.gln!=null) { dem(ql.gln >= 10, ql.gln < 0);
     ht.push(`<b>Kinh doanh:</b> lợi nhuận ${ql.ky} ${Math.abs(ql.gln)<1?"đi ngang":(ql.gln>0?"tăng ":"giảm ")+fmt(Math.abs(ql.gln),0)+"%"} so cùng kỳ${ql.gdt!=null?`, doanh thu ${ql.gdt>0?"+":""}${fmt(ql.gdt,0)}%`:""}${qt&&qt.gln!=null?` (quý trước ${qt.gln>0?"+":""}${fmt(qt.gln,0)}%)`:""}`); }
@@ -584,12 +602,12 @@ function dieuKien(m){
     ht.push(`<b>Tin gần đây:</b> ${a} tích cực, ${b} tiêu cực – nóng nhất: “${esc(tins[0].tieu_de)}”`); }
   if (dt && dt.so_ctck) { dem(dt.mua > dt.ban + dt.giu, dt.ban > dt.mua);
     ht.push(`<b>CTCK:</b> ${dt.mua} mua · ${dt.giu} giữ · ${dt.ban} bán${dt.upside_tb!=null?`, giá mục tiêu TB ${dt.upside_tb>0?"cao":"thấp"} hơn giá hiện tại ${fmt(Math.abs(dt.upside_tb),0)}%`:""}`); }
-  const ket = !(cong+tru) ? "" : cong >= tru+2 ? `<div class="kl tang">➡️ Hiện tại đang nghiêng về phía <b>thuận lợi</b> (${cong} dấu hiệu tốt, ${tru} xấu)</div>`
-    : tru >= cong+2 ? `<div class="kl giam">➡️ Hiện tại đang nghiêng về phía <b>khó khăn</b> (${tru} dấu hiệu xấu, ${cong} tốt)</div>`
-    : `<div class="kl">➡️ Hiện tại <b>giằng co</b> – ${cong} dấu hiệu tốt, ${tru} xấu, chờ thêm tín hiệu</div>`;
+  const dg0 = danhGia(m);
+  const ket = !dg0.muc ? "" : `<div class="kl">➡️ Hiện tại: ${dg0.ket}</div>` + dg0.canh.map(c => `<div class="kl giam">⚠️ ${esc(c)}</div>`).join("");
   return `<div class="muc dkien"><h4>⚖️ Thuận lợi khi nào – Khó khăn khi nào – Hiện tại ra sao</h4>
-    <div class="dk2"><div class="o tot"><b>✅ Thuận lợi khi</b><ul>${(tot||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="o xau"><b>⛔ Khó khăn khi</b><ul>${(xau||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+    <div class="dk2"><div class="o tot"><b>✅ Thuận lợi khi</b><ul>${(tot||[]).map(x=>`<li>${esc(x)}${dau(x)}</li>`).join("")}</ul></div>
+    <div class="o xau"><b>⛔ Khó khăn khi</b><ul>${(xau||[]).map(x=>`<li>${esc(x)}${dau(x)}</li>`).join("")}</ul></div></div>
+    ${(pt.dk_dd||[]).length?`<p class="note" style="margin:6px 0 0">🟢 = đang xảy ra theo tin mới (AI đánh giá) · ⚪ = chưa thấy</p>`:""}
     <div class="htai"><b>📍 Hiện tại</b>${ht.length ? `<ul>${ht.map(x=>`<li>${x}</li>`).join("")}</ul>${ket}` : `<p class="note">Chưa có số liệu quét – chạy quét để máy tự đánh giá hiện tại.</p>`}
     ${pt.cung_co?`<div class="warn" style="margin-top:6px">🔎 ${esc(pt.cung_co)}</div>`:""}</div></div>`;
 }
