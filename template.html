@@ -284,7 +284,8 @@ function veMucLuc(){
            <button class="chip" data-h="vimo">🌐 Tin vĩ mô tuần <i>${VM.length}</i></button>`;
   if (coTien) h += `<button class="chip" data-h="tien">💰 Dòng tiền tập trung đâu</button>`;
   h += `<div class="tsub">Nhóm ngành</div>`;
-  h += NHOM.map(n => `<button class="chip" data-h="n=${encodeURIComponent(n)}">${esc(n)} <i>${theoNhom[n].length}${NG[n]&&NG[n].thay_doi!=null?` · ${NG[n].thay_doi>0?'+':''}${NG[n].thay_doi}%`:""}</i></button>`).join("");
+  if (Object.values(NG).some(x => x && x.thay_doi!=null)) h += `<div class="note" style="margin:-2px 0 6px;font-size:15px">💰 = dòng tiền vào nhóm: giá trị giao dịch 5 phiên gần nhất so với trung bình 4 tuần trước (không phải % giá)</div>`;
+  h += NHOM.map(n => `<button class="chip" data-h="n=${encodeURIComponent(n)}">${esc(n)} <i>${theoNhom[n].length} mã${NG[n]&&NG[n].thay_doi!=null?` · 💰${NG[n].thay_doi>0?'+':''}${NG[n].thay_doi}%`:""}</i></button>`).join("");
   $("#chips").innerHTML = h;
   $("#chips").onclick = e => { const b = e.target.closest(".chip"); if (b){ dongMucLuc(); di(decodeURIComponent(b.dataset.h)); } };
 }
