@@ -858,7 +858,7 @@ def lay_vi_mo():
             out.append({"tieu_de": t, "tom_tat": mo[:250], "link": link,
                         "ngay": ngay.strftime("%d/%m") if ngay else "", "_ng": ngay.timestamp() if ngay else 0,
                         "nguon": nguon, "nganh": nganh,
-                        "tac_dong": " • ".join(tac), "muc_do": muc_do(t + " " + mo)})
+                        "tac_dong": "", "muc_do": muc_do(t + " " + mo)})
     out.sort(key=lambda x: -x.pop("_ng"))
     log(f"Tin các báo: {len(BAO)} tin, {len(out)} tin liên quan ngành")
     return out[:60]
@@ -940,10 +940,10 @@ def tom_tat_vi_mo(vm):
            f"{sum(1 for v in vm if v.get('muc_do') == 'tiêu cực')} tiêu cực"]
     if tot:
         out.append("■ Tin tốt")
-        out += [f"• {ngan(v['tieu_de'])}" + (f" → {ngan(v['tac_dong'].split(' • ')[0], 90)}" if v.get("tac_dong") else "") for v in tot]
+        out += [f"• {ngan(v['tieu_de'], 140)}" for v in tot]
     if xau:
         out.append("■ Tin cần lưu ý")
-        out += [f"• {ngan(v['tieu_de'])}" + (f" → {ngan(v['tac_dong'].split(' • ')[0], 90)}" if v.get("tac_dong") else "") for v in xau]
+        out += [f"• {ngan(v['tieu_de'], 140)}" for v in xau]
     return "\n".join(out)
 
 
@@ -1066,10 +1066,7 @@ def nhan_xet_tin(t):
     for mau, md, cau in LUAT_TIN:
         if re.search(mau, td):
             return md, cau
-    md = muc_do(td)
-    return md, ("Hỗ trợ tâm lý – xem giá có phản ứng cùng vol lớn không." if md == "tích cực"
-                else "Gây áp lực tâm lý – theo dõi giá có giữ được nền không." if md == "tiêu cực"
-                else "Tin thông tin, ít tác động trực tiếp tới lợi nhuận ngắn hạn.")
+    return muc_do(td), ""
 
 
 def tom_tat_tin_python(ma, tins):
@@ -1080,7 +1077,7 @@ def tom_tat_tin_python(ma, tins):
     xu = "tâm lý nghiêng tích cực" if a > b else "tâm lý nghiêng tiêu cực" if b > a else "tin trái chiều"
     nong = tins[0]
     return (f"{len(tins)} tin gần đây về {ma}: {a} tích cực, {b} tiêu cực → {xu}. "
-            f"Tin mới nhất ({nong.get('ngay', '')}): “{nong['tieu_de']}” – {nong.get('tac_dong', '')}")
+            f"Tin mới nhất ({nong.get('ngay', '')}): “{nong['tieu_de']}”" + (f" – {nong['tac_dong']}" if nong.get("tac_dong") else ""))
 
 
 # ---------------------------------------------------------------- GHÉP DỮ LIỆU
@@ -1205,8 +1202,6 @@ def _vmn_python(nhom, ds_ma, bc, tin, tl, kk):
         xau = [t for t in tin if t.get("muc_do") == "tiêu cực"]
         cau.append(f"Tin báo 10 ngày: {len(tin)} tin liên quan, {len(tot)} tích cực, {len(xau)} tiêu cực"
                    + (" → tâm lý nghiêng tích cực." if len(tot) > len(xau) else " → tâm lý thận trọng." if len(xau) > len(tot) else "."))
-        tl = list(dict.fromkeys([t["tac_dong"].split(" • ")[0] for t in tot if t.get("tac_dong")][:2] + tl))[:5]
-        kk = list(dict.fromkeys([t["tac_dong"].split(" • ")[0] for t in xau if t.get("tac_dong")][:2] + kk))[:5]
     g = [m.get("gia_dl") or {} for m in ds_ma]
     t1 = [x["t1"] for x in g if x.get("t1") is not None]
     t4 = [x["t4"] for x in g if x.get("t4") is not None]
