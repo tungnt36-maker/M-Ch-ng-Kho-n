@@ -173,6 +173,8 @@ details.bc{border-bottom:1px solid var(--line);padding:9px 0}details.bc summary{
 .tin .sapo{font-size:17.5px;color:var(--mute);margin:6px 0;line-height:1.5}
 .docgoc{display:inline-block;margin-top:6px;font-size:16.5px;font-weight:700;color:var(--red);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px}
 .tin .tag{display:inline-block;width:auto}
+.htai .ng{color:var(--mute);font-size:.94em;margin-top:2px}
+.tkt{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.tkt ul{margin:4px 0;padding-left:18px}
 </style>
 </head>
 <body>
@@ -607,31 +609,73 @@ function dieuKien(m){
   const tot = pt.dk_tot && pt.dk_tot.length ? pt.dk_tot : dn[0], xau = pt.dk_xau && pt.dk_xau.length ? pt.dk_xau : dn[1];
   if (!(tot||[]).length && !(xau||[]).length) return "";
   const DD = {}; (pt.dk_dd||[]).forEach(x => { if (x && x.dk) DD[x.dk.trim()] = x.trang_thai; });
-  const dau = x => { const t = DD[x.trim()]; return !t ? "" : /đang/.test(t) ? ' <span class="pill r">🟢 đang xảy ra</span>' : /chưa/.test(t) ? ' <span class="pill n">⚪ chưa</span>' : ""; };
+  let auto = {};
+  const dau = x => { const t = DD[x.trim()] || (auto[x.trim()] ? auto[x.trim()] + " (số liệu)" : ""); return !t ? "" : /đang/.test(t) ? ' <span class="pill r">🟢 đang xảy ra</span>' : /chưa/.test(t) ? ' <span class="pill n">⚪ chưa</span>' : ""; };
   const n = m.nhin_nhanh||{}, q = m.kqkd||[], ql = q[q.length-1], qt = q[q.length-2], kn = m.khoi_ngoai||{}, td = m.tu_doanh||{}, g = m.gia_dl||{};
   const dt = (m.ctck||{}).dong_thuan, tins = (pt.tin_tuc_pt||[]).filter(t => !t.nganh);
-  const ht = [], s1 = t => String(t||"").split(/(?<=\.)\s/)[0];
-  const dem = () => {};
+  const ht = [], s1 = t => String(t||"").split(/(?<=\.)\s/)[0], y = t => `<div class="ng">→ ${t}</div>`;
+  const manh = [], yeu = [], cho = [];
+  // Python tự đánh dấu những điều kiện có số liệu
+  auto = {};
+  const gan = (re, ok) => { if (ok == null) return; [...(tot||[]), ...(xau||[])].forEach(x => { if (re.test(x) && !DD[x.trim()]) auto[x.trim()] = ok; }); };
+  if (ql && ql.gln!=null) { gan(/lợi nhuận|lãi (tăng|giảm|lớn)|kết quả kinh doanh/i, null);
+    (tot||[]).forEach(x => { if (/lợi nhuận|lãi/i.test(x) && !/lãi suất|lãi vay/i.test(x) && !DD[x.trim()]) auto[x.trim()] = ql.gln >= 10 ? "đang" : "chưa"; });
+    (xau||[]).forEach(x => { if (/lợi nhuận|lãi/i.test(x) && !/lãi suất|lãi vay/i.test(x) && !DD[x.trim()]) auto[x.trim()] = ql.gln < 0 ? "đang" : "chưa"; }); }
+  if (kn.r5!=null) { (tot||[]).forEach(x => { if (/khối ngoại|vốn ngoại|ETF/i.test(x) && /mua|vào/i.test(x) && !DD[x.trim()]) auto[x.trim()] = kn.r5 > 0 ? "đang" : "chưa"; });
+    (xau||[]).forEach(x => { if (/khối ngoại|vốn ngoại/i.test(x) && /bán|rút/i.test(x) && !DD[x.trim()]) auto[x.trim()] = kn.r5 < 0 ? "đang" : "chưa"; }); }
+  if (n.xu_huong) { (tot||[]).forEach(x => { if (/thị trường tăng|giá cổ phiếu tăng/i.test(x) && !DD[x.trim()]) auto[x.trim()] = n.xu_huong.muc==="Tăng" ? "đang" : "chưa"; });
+    (xau||[]).forEach(x => { if (/thị trường giảm/i.test(x) && !DD[x.trim()]) auto[x.trim()] = n.xu_huong.muc==="Giảm" ? "đang" : "chưa"; }); }
   if (ns.chu_ky) ht.push(`<b>Ngành:</b> ${esc(s1(ns.chu_ky))}`);
-  if (ql && ql.gln!=null) { dem(ql.gln >= 10, ql.gln < 0);
-    ht.push(`<b>Kinh doanh:</b> lợi nhuận ${ql.ky} ${Math.abs(ql.gln)<1?"đi ngang":(ql.gln>0?"tăng ":"giảm ")+fmt(Math.abs(ql.gln),0)+"%"} so cùng kỳ${ql.gdt!=null?`, doanh thu ${ql.gdt>0?"+":""}${fmt(ql.gdt,0)}%`:""}${qt&&qt.gln!=null?` (quý trước ${qt.gln>0?"+":""}${fmt(qt.gln,0)}%)`:""}`); }
-  if (n.xu_huong) { const x = n.xu_huong; dem(x.muc==="Tăng", x.muc==="Giảm");
-    ht.push(`<b>Giá:</b> ${x.muc.toLowerCase()}, ${x.tren_ma50?"trên":"dưới"} MA50${x.cach_dinh!=null?`, cách đỉnh 6 tháng ${fmt(x.cach_dinh,0)}%`:""}${x.rs!=null?`, RS ${x.rs}`:""}`); }
-  if (n.dinh_gia) { const d = n.dinh_gia; dem(/rẻ/i.test(d.muc), /đắt/i.test(d.muc));
-    ht.push(`<b>Định giá:</b> ${d.muc.toLowerCase()} – ${d.loai} ${fmt(d.cur,1)} so trung bình 3 năm ${fmt(d.tb,1)}`); }
-  if (kn.r5!=null || td.r5!=null) { dem((kn.r5||0) > 0, (kn.r5||0) < 0);
-    ht.push(`<b>Dòng tiền 5 phiên:</b> ${kn.r5!=null?`khối ngoại ${kn.r5>0?"mua":"bán"} ròng ${fmt(Math.abs(kn.r5),0)} tỷ`:""}${td.r5!=null?`${kn.r5!=null?", ":""}tự doanh ${td.r5>0?"mua":"bán"} ròng ${fmt(Math.abs(td.r5),0)} tỷ`:""}`); }
-  if (tins.length) { const a = tins.filter(t => t.muc_do==="tích cực").length, b = tins.filter(t => t.muc_do==="tiêu cực").length; dem(a > b, b > a);
-    ht.push(`<b>Tin gần đây:</b> ${a} tích cực, ${b} tiêu cực – nóng nhất: “${esc(tins[0].tieu_de)}”`); }
-  if (dt && dt.so_ctck) { dem(dt.mua > dt.ban + dt.giu, dt.ban > dt.mua);
-    ht.push(`<b>CTCK:</b> ${dt.mua} mua · ${dt.giu} giữ · ${dt.ban} bán${dt.upside_tb!=null?`, giá mục tiêu TB ${dt.upside_tb>0?"cao":"thấp"} hơn giá hiện tại ${fmt(Math.abs(dt.upside_tb),0)}%`:""}`); }
+  if (ql && ql.gln!=null) {
+    const tang = ql.gln, truoc = qt && qt.gln!=null ? qt.gln : null;
+    ht.push(`<b>Kinh doanh:</b> lợi nhuận ${ql.ky} ${Math.abs(tang)<1?"đi ngang":(tang>0?"tăng ":"giảm ")+fmt(Math.abs(tang),0)+"%"} so cùng kỳ${ql.gdt!=null?`, doanh thu ${ql.gdt>0?"+":""}${fmt(ql.gdt,0)}%`:""}${truoc!=null?` (quý trước ${truoc>0?"+":""}${fmt(truoc,0)}%)`:""}`
+      + y(tang >= 20 ? `lãi tăng mạnh – câu chuyện tăng trưởng đang thành hiện thực${truoc!=null&&tang>truoc?", và đang tăng tốc so với quý trước":""}`
+        : tang >= 10 ? `lãi tăng khá – kinh doanh đang đi đúng hướng${truoc!=null&&tang<truoc?" nhưng chậm lại so với quý trước":""}`
+        : tang >= 0 ? `lãi gần như đi ngang – chưa có động lực tăng trưởng rõ`
+        : `lãi đang giảm – cần xem do chi phí, giá bán hay khoản bất thường; giảm 2 quý liền là tín hiệu xấu${truoc!=null&&truoc<0?" (quý trước cũng giảm)":""}`)
+      + (ql.gdt!=null && ql.gln!=null && ql.gdt > 0 && ql.gln < ql.gdt - 15 ? y("doanh thu tăng mà lãi không theo kịp → biên lợi nhuận đang bị ép") : "")
+      + (ql.gdt!=null && ql.gdt < 0 && ql.gln > 10 ? y("doanh thu giảm mà lãi tăng → lãi có thể đến từ cắt giảm chi phí hoặc khoản bất thường, xem kỹ độ bền") : ""));
+    (tang >= 10 ? manh : tang < 0 ? yeu : []).push(tang >= 10 ? `lợi nhuận tăng ${fmt(tang,0)}%` : `lợi nhuận giảm ${fmt(-tang,0)}%`); }
+  if (n.xu_huong) { const x = n.xu_huong;
+    ht.push(`<b>Giá:</b> ${x.muc.toLowerCase()}, ${x.tren_ma50?"trên":"dưới"} MA50${x.cach_dinh!=null?`, cách đỉnh 6 tháng ${fmt(x.cach_dinh,0)}%`:""}${x.rs!=null?`, RS ${x.rs}`:""}`
+      + y(x.muc==="Tăng" ? `xu hướng ngắn hạn khỏe${x.cach_dinh!=null&&x.cach_dinh>-3?", đang sát đỉnh – vượt đỉnh có vol là tín hiệu mạnh":x.cach_dinh!=null?`, còn ${fmt(-x.cach_dinh,0)}% nữa mới về đỉnh cũ`:""}`
+        : x.muc==="Giảm" ? `giá đang yếu, dòng tiền chưa quay lại – chờ giá lấy lại MA50 rồi tính`
+        : `giá đi ngang tích lũy – chờ phá vỡ lên hoặc xuống`)
+      + (x.rs!=null ? y(x.rs >= 70 ? `RS ${x.rs}: khỏe hơn phần lớn thị trường` : x.rs <= 30 ? `RS ${x.rs}: yếu hơn phần lớn thị trường` : `RS ${x.rs}: ngang thị trường`) : ""));
+    if (x.muc==="Tăng") manh.push("giá đang lên"); else if (x.muc==="Giảm") { yeu.push("giá đang giảm"); cho.push("giá lấy lại MA50"); } else cho.push("giá phá vỡ vùng tích lũy"); }
+  if (n.dinh_gia) { const d = n.dinh_gia;
+    ht.push(`<b>Định giá:</b> ${d.muc.toLowerCase()} – ${d.loai} ${fmt(d.cur,1)} so trung bình 3 năm ${fmt(d.tb,1)}`
+      + y(/rẻ/i.test(d.muc) ? `rẻ hơn trung bình ${fmt(Math.abs(d.lech),0)}% – có dư địa nếu lợi nhuận giữ được${ql&&ql.gln<0?", nhưng lãi đang giảm nên cẩn thận rẻ vì xấu":""}`
+        : /đắt/i.test(d.muc) ? `đắt hơn trung bình ${fmt(Math.abs(d.lech),0)}% – thị trường đã kỳ vọng cao, tin xấu nhỏ cũng dễ làm giá giảm mạnh`
+        : `định giá quanh mức trung bình – giá sẽ đi theo lợi nhuận`));
+    if (/rẻ/i.test(d.muc)) manh.push("định giá rẻ"); else if (/đắt/i.test(d.muc)) yeu.push("định giá đắt"); }
+  if (kn.r5!=null || td.r5!=null) { const a = kn.r5||0, b = td.r5||0;
+    ht.push(`<b>Dòng tiền 5 phiên:</b> ${kn.r5!=null?`khối ngoại ${a>0?"mua":"bán"} ròng ${fmt(Math.abs(a),0)} tỷ`:""}${td.r5!=null?`${kn.r5!=null?", ":""}tự doanh ${b>0?"mua":"bán"} ròng ${fmt(Math.abs(b),0)} tỷ`:""}`
+      + y(a > 0 && b > 0 ? "cả khối ngoại và tự doanh cùng mua – tiền lớn đồng thuận, hỗ trợ giá tốt"
+        : a < 0 && b < 0 ? "cả hai cùng bán – áp lực cung lớn, chưa nên vội"
+        : (a > 0 || b > 0) ? "tiền lớn trái chiều (bên mua bên bán) – chưa đồng thuận" : "dòng tiền lớn không đáng kể"));
+    if (a > 0 && b > 0) manh.push("tiền lớn cùng mua"); else if (a < 0 && b < 0) yeu.push("tiền lớn cùng bán"); }
+  if (tins.length) { const a = tins.filter(t => t.muc_do==="tích cực").length, b = tins.filter(t => t.muc_do==="tiêu cực").length;
+    ht.push(`<b>Tin gần đây:</b> ${a} tích cực, ${b} tiêu cực – nóng nhất: “${esc(tins[0].tieu_de)}”`
+      + y(a > b ? "tin nghiêng tốt – hỗ trợ tâm lý, xem giá có phản ứng cùng vol không" : b > a ? "tin nghiêng xấu – tâm lý dè dặt, cần theo dõi tin tiếp theo" : "tin trái chiều – chưa tạo xu hướng rõ"));
+    if (b > a) yeu.push("tin xấu nhiều hơn tốt"); }
+  if (dt && dt.so_ctck) {
+    ht.push(`<b>CTCK:</b> ${dt.mua} mua · ${dt.giu} giữ · ${dt.ban} bán${dt.upside_tb!=null?`, giá mục tiêu TB ${dt.upside_tb>0?"cao":"thấp"} hơn giá hiện tại ${fmt(Math.abs(dt.upside_tb),0)}%`:""}`
+      + y(dt.mua > dt.ban + dt.giu ? `giới phân tích phần lớn lạc quan${dt.upside_tb>15?`, kỳ vọng còn ~${fmt(dt.upside_tb,0)}% dư địa`:""}` : dt.ban > dt.mua ? "giới phân tích thận trọng" : "giới phân tích chia rẽ"));
+    if (dt.mua > dt.ban + dt.giu && dt.upside_tb > 15) manh.push(`CTCK kỳ vọng +${fmt(dt.upside_tb,0)}%`); }
+  const chuaXay = (tot||[]).filter(x => auto[x.trim()]==="chưa" || /chưa/.test(DD[x.trim()]||"")).slice(0,2);
+  chuaXay.forEach(x => cho.push(x.charAt(0).toLowerCase() + x.slice(1)));
+  const tongKet = (manh.length || yeu.length || cho.length) ? `<div class="tkt"><b>🧠 Tổng kết</b><ul>
+    ${manh.length?`<li><b class="tang">Điểm mạnh nhất:</b> ${esc(manh.slice(0,3).join(", "))}</li>`:""}
+    ${yeu.length?`<li><b class="giam">Điểm yếu nhất:</b> ${esc(yeu.slice(0,3).join(", "))}</li>`:""}
+    ${cho.length?`<li><b>Cần chờ thêm:</b> ${esc(cho.slice(0,3).join("; "))}</li>`:""}</ul></div>` : "";
   const dg0 = danhGia(m);
   const ket = !dg0.muc ? "" : `<div class="kl">➡️ Hiện tại: ${dg0.ket}</div>` + dg0.canh.map(c => `<div class="kl giam">⚠️ ${esc(c)}</div>`).join("");
   return `<div class="muc dkien"><h4>⚖️ Thuận lợi khi nào – Khó khăn khi nào – Hiện tại ra sao</h4>
     <div class="dk2"><div class="o tot"><b>✅ Thuận lợi khi</b><ul>${(tot||[]).map(x=>`<li>${esc(x)}${dau(x)}</li>`).join("")}</ul></div>
     <div class="o xau"><b>⛔ Khó khăn khi</b><ul>${(xau||[]).map(x=>`<li>${esc(x)}${dau(x)}</li>`).join("")}</ul></div></div>
-    ${(pt.dk_dd||[]).length?`<p class="note" style="margin:6px 0 0">🟢 = đang xảy ra theo tin mới (AI đánh giá) · ⚪ = chưa thấy</p>`:""}
-    <div class="htai"><b>📍 Hiện tại</b>${ht.length ? `<ul>${ht.map(x=>`<li>${x}</li>`).join("")}</ul>${ket}` : `<p class="note">Chưa có số liệu quét – chạy quét để máy tự đánh giá hiện tại.</p>`}
+    ${(pt.dk_dd||[]).length||Object.keys(auto).length?`<p class="note" style="margin:6px 0 0">🟢 = đang xảy ra · ⚪ = chưa thấy (theo số liệu quét${(pt.dk_dd||[]).length?" và tin mới do AI đọc":""})</p>`:""}
+    <div class="htai"><b>📍 Hiện tại</b>${ht.length ? `<ul>${ht.map(x=>`<li>${x}</li>`).join("")}</ul>${tongKet}${ket}` : `<p class="note">Chưa có số liệu quét – chạy quét để máy tự đánh giá hiện tại.</p>`}
     ${pt.cung_co?`<div class="warn" style="margin-top:6px">🔎 ${esc(pt.cung_co)}</div>`:""}</div></div>`;
 }
 
