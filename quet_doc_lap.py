@@ -813,7 +813,6 @@ RSS = ["https://cafef.vn/vi-mo-dau-tu.rss", "https://cafef.vn/tai-chinh-ngan-han
        "https://vneconomy.vn/chung-khoan.rss", "https://vneconomy.vn/tai-chinh.rss", "https://vneconomy.vn/thi-truong.rss",
        "https://baodautu.vn/rss/chung-khoan.rss", "https://thanhnien.vn/rss/kinh-te.rss",
        "https://tuoitre.vn/rss/kinh-doanh.rss", "https://nld.com.vn/rss/kinh-te.rss"]
-TAT_CA_MA = set()
 BAO = []                                   # mọi tin quét được từ các báo (dò mã ở bước sau)
 TOT = ["tăng trưởng", "kỷ lục", "giải ngân", "khởi công", "hỗ trợ", "giảm lãi suất", "bơm", "nâng hạng", "mua ròng", "vượt",
        "gỡ vướng", "lãi tăng", "lãi lớn", "lãi kỷ lục", "tăng mạnh", "bứt phá", "trúng thầu", "hợp đồng lớn", "cổ tức", "khả quan",
@@ -861,42 +860,6 @@ def lay_vi_mo():
     out.sort(key=lambda x: -x.pop("_ng"))
     log(f"Tin các báo: {len(BAO)} tin, {len(out)} tin liên quan ngành")
     return out[:60]
-
-
-TONG_HOP = re.compile(r"cổ phiếu (cần|nên|đáng) (quan tâm|chú ý|mua)|cổ phiếu tâm điểm|nhận định thị trường|góc nhìn|khuyến nghị (mua|bán)|"
-                      r"điểm tin|top \d+|lướt sóng|nhịp đập|phiên (sáng|chiều)|chứng khoán (sáng|chiều|tuần)|vn-?index|thị trường chứng khoán|"
-                      r"\d+ cổ phiếu|loạt cổ phiếu|nhóm cổ phiếu|dòng tiền (tuần|phiên)|cổ phiếu (ngân hàng|chứng khoán|bất động sản) ", re.I)
-
-
-def loc_tin(ma, ten, tin, tat_ca):
-    """Bỏ bài tổng hợp nhắc nhiều mã; ưu tiên tin có mã/tên công ty ở đầu tiêu đề."""
-    ten_ngan = re.sub(r"^(Tập đoàn|Tổng công ty|Công ty|CTCP|Ngân hàng|Chứng khoán)\s+", "", ten or "").split("(")[0].strip().lower()
-    khop = re.compile(rf"(?<![A-Z0-9]){ma}(?![A-Z0-9])")
-    out = []
-    for t in tin:
-        td = t.get("tieu_de", "")
-        cac_ma = {x for x in re.findall(r"(?<![A-Z0-9])[A-Z]{3}(?![A-Z0-9])", td) if x in tat_ca}
-        if len(cac_ma) >= 3 or (TONG_HOP.search(td) and not td.strip().startswith(ma)):
-            continue
-        diem = 0
-        m0 = khop.search(td)
-        if m0 and m0.start() < 30:
-            diem += 2
-        elif m0:
-            diem += 1
-        if ten_ngan and len(ten_ngan) >= 3 and ten_ngan in td.lower():
-            diem += 2
-        if not m0 and not (ten_ngan and ten_ngan in td.lower()) and not (t.get("tom_tat") and khop.search(t["tom_tat"])):
-            if not t.get("_vci"):
-                continue
-        out.append((diem, t))
-    def ngay(t):
-        try:
-            return dt.datetime.strptime(t.get("ngay", ""), "%d/%m/%Y").timestamp()
-        except Exception:
-            return 0
-    out.sort(key=lambda x: (min(x[0], 2), ngay(x[1])), reverse=True)
-    return [t for _, t in out]
 
 
 def tin_bao_ma(ma):
@@ -1247,8 +1210,6 @@ def main(gioi_han=0):
         d["tong_quan_vi_mo"] = tom_tat_vi_mo(vm)
     elif vm:
         d["vi_mo"] = vm + d["vi_mo"]
-    global TAT_CA_MA
-    TAT_CA_MA = {m["ma"] for m in d["ma"]}
     bc_ma, bc_nhom, bc_vm = lay_bao_cao_ctck({m["ma"] for m in ds})
     d["ctck_nganh"], d["ctck_vm"] = bc_nhom, bc_vm
     kq = {}
@@ -1272,8 +1233,7 @@ def main(gioi_han=0):
                 log("  định giá lỗi", m["ma"], e)
             vm_nhom = [v for v in d["vi_mo"] if any(k in m["nhom"].lower() for k in v.get("nganh", []))]
             gop, da = [], set()
-            tin = [dict(t, _vci=True) for t in (tin or []) if "nguon" not in t] + [t for t in (tin or []) if "nguon" in t]
-            for t in loc_tin(m["ma"], m.get("ten", ""), tin + tin_bao_ma(m["ma"]), TAT_CA_MA):
+            for t in (tin or []) + tin_bao_ma(m["ma"]):
                 k = re.sub(r"\W+", "", t.get("tieu_de", "").lower())[:60]
                 if k and k not in da:
                     da.add(k); gop.append(t)
