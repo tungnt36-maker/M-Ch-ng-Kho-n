@@ -967,8 +967,53 @@ KHOA = []
 _HET = set()
 
 
+AI_LOI = {}            # chẩn đoán lỗi Gemini: mã lỗi -> số lần + mẫu thông báo
+_MODEL = {}
+
+
+def ds_model(k):
+    """Hỏi Google các model khóa này dùng được, ưu tiên flash mới nhất, rồi flash-lite."""
+    if k in _MODEL:
+        return _MODEL[k]
+    ds = []
+    try:
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", headers={"x-goog-api-key": k})
+        with urllib.request.urlopen(req, timeout=30, context=_CTX) as r:
+            j = json.loads(r.read().decode())
+        for x in j.get("models", []):
+            ten = x.get("name", "").split("/")[-1]
+            if "generateContent" not in x.get("supportedGenerationMethods", []):
+                continue
+            if not re.match(r"gemini-\d", ten) or re.search(r"image|tts|live|audio|embed|vision|thinking-exp|exp-\d|preview-tts", ten):
+                continue
+            ds.append(ten)
+    except urllib.error.HTTPError as e:
+        bao_loi(e, "listModels")
+    except Exception as e:
+        AI_LOI["mạng"] = AI_LOI.get("mạng", 0) + 1
+    def diem(t):
+        v = re.findall(r"gemini-(\d+(?:\.\d+)?)", t)
+        so = float(v[0]) if v else 0
+        return (("flash" in t and "lite" not in t) * 2 + ("lite" in t) * 1 + ("pro" in t) * 0.5, so, "preview" not in t and "exp" not in t)
+    ds = sorted(set(ds), key=diem, reverse=True)
+    flash = [t for t in ds if "flash" in t and "lite" not in t][:2]
+    lite = [t for t in ds if "lite" in t][:1]
+    _MODEL[k] = (flash + lite) or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    return _MODEL[k]
+
+
+def bao_loi(e, noi=""):
+    try:
+        msg = e.read().decode()[:160]
+    except Exception:
+        msg = ""
+    key = f"{getattr(e, 'code', '?')}"
+    x = AI_LOI.setdefault(key, {"so": 0, "mau": f"{noi}: {msg}"})
+    x["so"] += 1
+
+
 def con_ai():
-    return any((k, md) not in _HET for k in KHOA for md in ("gemini-2.5-flash", "gemini-2.5-flash-lite"))
+    return any((k, md) not in _HET for k in KHOA for md in ds_model(k))
 
 
 def cache_cu(ma, loai, so_ngay=7):
@@ -983,13 +1028,12 @@ def cache_cu(ma, loai, so_ngay=7):
 
 
 def ai(prompt, max_tok=1500):
-    for model in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
-        for k in KHOA:
+    for k in KHOA:
+        for model in ds_model(k):
             if (k, model) in _HET:
                 continue
             body = {"contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"maxOutputTokens": max_tok, "temperature": 0.4, "responseMimeType": "application/json",
-                                         "thinkingConfig": {"thinkingBudget": 0}}}
+                    "generationConfig": {"maxOutputTokens": max_tok, "temperature": 0.4, "responseMimeType": "application/json"}}
             req = urllib.request.Request(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                 data=json.dumps(body).encode(), headers={"x-goog-api-key": k, "Content-Type": "application/json"})
@@ -999,10 +1043,13 @@ def ai(prompt, max_tok=1500):
                 txt = "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"])
                 return json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
             except urllib.error.HTTPError as e:
+                bao_loi(e, f"ai {model}")
                 if e.code == 429:
                     _HET.add((k, model))
-                elif e.code in (400, 401, 403):
-                    _HET.update({(k, "gemini-2.5-flash"), (k, "gemini-2.5-flash-lite")})
+                elif e.code in (401, 403):
+                    _HET.update({(k, md) for md in ds_model(k)})
+                elif e.code in (400, 404):
+                    _HET.add((k, model))
             except Exception:
                 pass
     return None
@@ -1013,8 +1060,8 @@ _HET_TIM = set()
 
 def ai_tim(prompt, max_tok=3000):
     """Gemini + Google Search: tự tìm tin mới trên mạng rồi phân tích. Trả (json, [nguồn])."""
-    for model in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
-        for k in KHOA:
+    for k in KHOA:
+        for model in ds_model(k):
             if (k, model) in _HET_TIM or (k, model) in _HET:
                 continue
             body = {"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
@@ -1031,11 +1078,12 @@ def ai_tim(prompt, max_tok=3000):
                          for g in (c.get("groundingMetadata") or {}).get("groundingChunks", []) if g.get("web")]
                 return json.loads(txt[txt.index("{"): txt.rindex("}") + 1]), nguon
             except urllib.error.HTTPError as e:
+                bao_loi(e, f"tìm {model}")
                 if e.code == 429:
                     _HET_TIM.add((k, model))
                 elif e.code in (401, 403):
-                    _HET.update({(k, "gemini-2.5-flash"), (k, "gemini-2.5-flash-lite")})
-                elif e.code == 400:
+                    _HET.update({(k, md) for md in ds_model(k)})
+                elif e.code in (400, 404):
                     _HET_TIM.add((k, model))      # model/khóa không hỗ trợ Google Search
             except Exception:
                 pass
@@ -1043,7 +1091,7 @@ def ai_tim(prompt, max_tok=3000):
 
 
 def con_tim():
-    return any((k, md) not in _HET_TIM and (k, md) not in _HET for k in KHOA for md in ("gemini-2.5-flash", "gemini-2.5-flash-lite"))
+    return any((k, md) not in _HET_TIM and (k, md) not in _HET for k in KHOA for md in ds_model(k))
 
 
 # ---------- Python tự nhận xét tin (dùng khi Gemini hết lượt)
@@ -1490,6 +1538,10 @@ def main(gioi_han=0):
         d["hut_tien"].update({"kn_mua": top("khoi_ngoai", 1), "kn_ban": top("khoi_ngoai", -1),
                               "td_mua": top("tu_doanh", 1), "td_ban": top("tu_doanh", -1)})
     co_so = sum(1 for m in ds if m["gia_dl"])
+    d["chan_doan_ai"] = {"so_khoa": len(KHOA), "model": {k[-4:]: v for k, v in _MODEL.items()}, "loi": AI_LOI,
+                         "ma_ai": sum(1 for m in ds if str(m["pt"].get("nguon_tin", "")).startswith("AI"))}
+    if KHOA:
+        log("Chẩn đoán Gemini:", json.dumps(d["chan_doan_ai"], ensure_ascii=False)[:600])
     d["cap_nhat"] = dt.datetime.now().strftime("%d/%m/%Y %H:%M") + f" • số liệu {co_so}/{len(ds)} mã"
     (GOC / "data").mkdir(exist_ok=True)
     (GOC / "data" / "so_tay.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
