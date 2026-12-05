@@ -418,7 +418,8 @@ def _bc(r, dich):
     link = r.get("pdf_url") or r.get("doc") or r.get("link") or r.get("url") or ""
     return {"ngay": ngay_ngan(r.get("date", "")), "_d": r.get("date", ""), "ctck": r.get("source", ""), "kn": r.get("rec") or "",
             "loai": loai_kn(r), "gia_mt": so(r.get("target")),
-            "gia_bc": so(r.get("price")), "upside": so(r.get("upside")), "tieu_de": H.unescape(t)[:220], "link": link}
+            "gia_bc": so(r.get("price")), "upside": so(r.get("upside")), "tieu_de": H.unescape(t)[:600], "link": link,
+            "pdf": r.get("pdf_url") or "", "trang": r.get("url") or r.get("link") or r.get("doc") or ""}
 
 
 def lay_bao_cao_ctck(ds_ma):

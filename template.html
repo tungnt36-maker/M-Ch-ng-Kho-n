@@ -167,6 +167,9 @@ details.gap .gnd{padding:6px 0 2px}
 .htai .kl{margin-top:6px;font-size:15.5px}
 .tqh{font-weight:800;color:var(--red);margin:8px 0 2px;font-size:15.5px}.tqh:first-child{margin-top:0}
 .tqd{margin:0 0 4px;padding-left:18px}.tqd li{margin:4px 0;line-height:1.5}.tq .tqd li{color:#1b1412 !important}.tq .tqh{color:#c8102e}
+details.bc{border-bottom:1px solid var(--line);padding:9px 0}details.bc summary{display:block}details.bc .tag{display:inline-block;width:auto;margin:2px 4px 2px 0}details.bc summary{list-style:none;cursor:pointer}details.bc summary::-webkit-details-marker{display:none}
+.bct{font-size:15px;margin-top:3px}details.bc[open] .bct{display:none}details.bc summary::after{content:"Bấm để xem tóm tắt ▾";display:block;font-size:12.5px;color:var(--mute);margin-top:2px}details.bc[open] summary::after{content:"Thu gọn ▴"}
+.bcd{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:15px}.bcs{display:flex;flex-wrap:wrap;gap:4px 14px}.bcb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.bcb .btn{font-size:14px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -756,9 +759,18 @@ document.addEventListener("click", e => {
 // ---------------- nhận định công ty chứng khoán
 const KN_LOP = l => l==="mua" ? "tc" : l==="bán" ? "xc" : "";
 function bangBC(ds){
-  return `<div>` + ds.map(b => `<div class="tin"><div><b>${esc(b.ctck)}</b> <span class="note">· ${esc(b.ngay)}</span>
+  return `<div>` + ds.map(b => {
+    const pdf = b.pdf || (/\.pdf($|\?)/i.test(b.link||"") ? b.link : ""), trang = b.trang || (!pdf ? b.link : "");
+    const tom = (b.tieu_de||"").length > 110;
+    return `<details class="bc"><summary><div><b>${esc(b.ctck)}</b> <span class="note">· ${esc(b.ngay)}</span>
       ${b.kn?` <span class="tag ${KN_LOP(b.loai)}">${esc(b.kn)}</span>`:""}${b.gia_mt?` <span class="tag">Giá MT ${fmt(b.gia_mt)}</span>`:""}${b.upside!=null?` <span class="tag ${b.upside>=0?'tc':'xc'}">${b.upside>0?'+':''}${fmt(b.upside,1)}%</span>`:""}</div>
-      <div style="font-size:15px;margin-top:3px">${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener" style="color:inherit;font-weight:400">${esc(b.tieu_de)}</a>`:esc(b.tieu_de)}</div></div>`).join("") + `</div>`;
+      <div class="bct">${esc(tom ? b.tieu_de.slice(0,110).replace(/\s\S*$/,"") + "…" : b.tieu_de)}</div></summary>
+      <div class="bcd">
+        <p style="margin:0 0 8px">${esc(b.tieu_de)}</p>
+        <div class="bcs">${b.kn?`<span>Khuyến nghị: <b>${esc(b.kn)}</b></span>`:""}${b.gia_mt?`<span>Giá mục tiêu: <b>${fmt(b.gia_mt)}</b></span>`:""}${b.gia_bc?`<span>Giá lúc ra báo cáo: <b>${fmt(b.gia_bc)}</b></span>`:""}${b.upside!=null?`<span>Upside: <b class="${b.upside>=0?'tang':'giam'}">${b.upside>0?'+':''}${fmt(b.upside,1)}%</b></span>`:""}</div>
+        <div class="bcb">${pdf?`<a class="btn" href="${esc(pdf)}" target="_blank" rel="noopener">📄 Mở PDF</a>`:""}${trang?`<a class="btn" href="${esc(trang)}" target="_blank" rel="noopener">🔗 Trang gốc</a>`:""}</div>
+        ${pdf||trang?`<p class="note" style="margin:6px 0 0">Mở ở tab mới · PDF tải từ web công ty chứng khoán nên có thể chậm.</p>`:""}
+      </div></details>`; }).join("") + `</div>`;
 }
 function ctckMa(m){
   const c = m.ctck; if (!c || !(c.ds||[]).length) return "";
