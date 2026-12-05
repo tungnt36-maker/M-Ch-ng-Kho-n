@@ -829,16 +829,32 @@ def muc_do(text):
     return "tích cực" if a > b else "tiêu cực" if b > a else "trung tính"
 
 
-VM_CO = re.compile(r"lãi suất|tỷ giá|NHNN|ngân hàng nhà nước|\bFed\b|CPI|lạm phát|GDP|tăng trưởng kinh tế|tín dụng|thanh khoản|"
-                   r"giải ngân|đầu tư công|ngân sách|thuế|chống bán phá giá|phòng vệ thương mại|xuất khẩu|nhập khẩu|cán cân|FDI|vốn ngoại|"
-                   r"chứng khoán|cổ phiếu|VN-?Index|khối ngoại|nâng hạng|FTSE|MSCI|niêm yết|IPO|trái phiếu|cổ tức|lợi nhuận|doanh thu|"
-                   r"giá (dầu|xăng|vàng|thép|điện|khí|urê|phân bón|cao su|gạo|cà phê|heo|đường|than|quặng)|OPEC|Brent|"
-                   r"nghị định|nghị quyết|luật|quy hoạch|thông tư|Bộ Tài chính|Chính phủ|Thủ tướng|Quốc hội|"
-                   r"bất động sản|khu công nghiệp|dự án|cao tốc|sân bay|cảng|đường sắt|nhà ở xã hội|giá nhà|"
-                   r"doanh nghiệp|tập đoàn|sáp nhập|M&A|thoái vốn|tăng vốn|phát hành", re.I)
-VM_RAC = re.compile(r"thiệt mạng|tử vong|tai nạn|cháy|nổ|đuối nước|bão lũ cuốn|marathon|giải chạy|bóng đá|thể thao|ca sĩ|hoa hậu|showbiz|"
-                    r"kiểm điểm|kỷ luật|bắt giữ|lừa đảo qua mạng|khuyến mãi|hoàn tiền|ưu đãi chủ thẻ|Apple Pay|tặng quà|"
-                    r"gọi vốn thành công|startup|khởi nghiệp|lễ khai mạc|lễ hội|tuyển sinh|thời tiết|du lịch hè|ẩm thực", re.I)
+VM_CO = re.compile(r"lãi suất|tỷ giá|NHNN|Ngân hàng Nhà nước|\bFed\b|CPI|lạm phát|GDP|tăng trưởng kinh tế|tín dụng|thanh khoản hệ thống|"
+                   r"giải ngân|đầu tư công|ngân sách|thuế|tăng phí|chống bán phá giá|phòng vệ thương mại|xuất khẩu|nhập khẩu|cán cân|FDI|"
+                   r"khối ngoại|nâng hạng|FTSE|MSCI|tài khoản chứng khoán|thị trường chứng khoán|VN-?Index|"
+                   r"giá (dầu|xăng|vàng|thép|điện|khí|urê|phân bón|cao su|gạo|cà phê|heo|đường|than|quặng|nhà)|OPEC|Brent|"
+                   r"nghị định|nghị quyết|luật|quy hoạch|thông tư|Chính phủ|Thủ tướng|Quốc hội|Bộ (Tài chính|Xây dựng|Công Thương|Kế hoạch)|"
+                   r"nhà ở xã hội|sân bay|cảng hàng không|dự án giao thông|cao tốc|đường sắt|cảng biển|khu công nghiệp", re.I)
+# tin riêng của một doanh nghiệp (đã có ở trang từng mã) và tin giật tít
+VM_DN = re.compile(r"vinh danh|giải thưởng|Awards|\btop \d+|bổ nhiệm|nhân sự|đồng hành|ra mắt|mở rộng giải pháp|ưu đãi|"
+                   r"công bố thông tin|con trai|ái nữ|kế hoạch kinh doanh|ký kết hợp tác|ký thỏa thuận|bốc đầu|nâng sở hữu|chào bán|"
+                   r"Chi cục Thuế|dấu ấn|\bDeal\b|cá mập|quá khủng|quá nhanh|đại công trường|siêu dự án|nhà đầu tư nào sẽ mua|"
+                   r"đọc BCTC|chưa dùng hết|thêm [\d.,]+ tỷ đồng trái phiếu|phạt [\d.,]+ (triệu|tỷ)", re.I)
+VM_RAC = re.compile(r"thiệt mạng|tử vong|tai nạn|cháy|nổ|đuối nước|marathon|giải chạy|bóng đá|thể thao|ca sĩ|hoa hậu|showbiz|"
+                    r"kiểm điểm|kỷ luật|bắt giữ|lừa đảo|khuyến mãi|hoàn tiền|Apple Pay|tặng quà|gọi vốn|startup|khởi nghiệp|"
+                    r"lễ khai mạc|lễ hội|tuyển sinh|thời tiết|ẩm thực|tiền mã hóa|tiền số|bitcoin", re.I)
+TEN_DN = re.compile(r"\b[A-Z][A-Za-z]*Bank\b|Tập đoàn [A-ZĐ]|Công ty|CTCP|Chứng khoán [A-ZĐ]|\([A-Z]{3}\)|Vingroup|Vinhomes|Hòa Phát|FPT|Bảo Việt|Masan|Viettel")
+VM_MANH = re.compile(r"lãi suất|tỷ giá|NHNN|\bFed\b|CPI|lạm phát|GDP|thuế|chống bán phá giá|xuất khẩu|nhập khẩu|FDI|khối ngoại|nâng hạng|"
+                     r"nghị định|nghị quyết|luật|quy hoạch|Chính phủ|Thủ tướng|Quốc hội|giá (dầu|vàng|thép|điện|khí|urê)", re.I)
+
+
+def la_vi_mo(t, co_ma=False):
+    """Tin vĩ mô thật: chính sách / kinh tế / ngành – không phải tin riêng một doanh nghiệp."""
+    if VM_RAC.search(t) or VM_DN.search(t) or not VM_CO.search(t):
+        return False
+    if (co_ma or TEN_DN.search(t)) and not VM_MANH.search(t):
+        return False                       # tin riêng doanh nghiệp → để ở trang mã
+    return True
 
 
 def loc_vi_mo_ai(ds):
@@ -847,8 +863,10 @@ def loc_vi_mo_ai(ds):
         return ds
     nhom = ", ".join(NEN.THU_TU + list(NEN.KHAC)) if hasattr(NEN, "THU_TU") else ""
     pr = ("Bạn là biên tập viên tin chứng khoán Việt Nam. Dưới đây là danh sách tin (số thứ tự. tiêu đề). "
-          "Chỉ giữ tin có ảnh hưởng thực tế tới thị trường chứng khoán, vĩ mô Việt Nam hoặc một ngành/doanh nghiệp niêm yết. "
-          "Loại tin xã hội, tai nạn, thể thao, sự kiện, khuyến mãi, chuyện nước ngoài không liên quan Việt Nam.\n"
+          "Đây là mục TIN VĨ MÔ: chỉ giữ tin về chính sách, kinh tế vĩ mô (lãi suất, tỷ giá, tín dụng, lạm phát, thuế, ngân sách, đầu tư công), "
+          "xuất nhập khẩu, giá hàng hóa, dòng vốn toàn thị trường, hạ tầng do Nhà nước làm, tin ảnh hưởng CẢ MỘT NGÀNH. "
+          "LOẠI: tin riêng của một doanh nghiệp (vinh danh, nhân sự, kế hoạch kinh doanh, phát hành, giao dịch cổ đông, bị phạt, dự án riêng, hợp tác riêng, cổ phiếu riêng lẻ), "
+          "tin xã hội, tai nạn, thể thao, sự kiện, khuyến mãi, chuyện nước ngoài không liên quan Việt Nam. Thà ít mà đúng.\n"
           f"Nhóm ngành hợp lệ: {nhom}\n"
           'Trả JSON {"giu":[{"i":số thứ tự,"nganh":["tên nhóm ngành chịu tác động, viết thường"],"muc_do":"tích cực|tiêu cực|trung tính"}]}\n'
           + "\n".join(f"{i}. {v['tieu_de']}" for i, v in enumerate(ds)))
@@ -895,10 +913,8 @@ def lay_vi_mo():
                         "ngay": ngay.strftime("%d/%m/%Y") if ngay else ""})
             nganh, tac = gan_nganh_tin(t + " " + mo)
             co_ma = any(re.search(rf"(?<![A-Z0-9]){x}(?![A-Z0-9])", t) for x in TAT_CA_MA) if TAT_CA_MA else False
-            if VM_RAC.search(t) or not (VM_CO.search(t) or co_ma):
-                continue                     # tin xã hội, tai nạn, sự kiện… không liên quan chứng khoán
-            if not nganh and not co_ma:
-                continue
+            if not la_vi_mo(t, co_ma):
+                continue                     # không phải tin vĩ mô (tin riêng doanh nghiệp, xã hội, giật tít…)
             out.append({"tieu_de": t, "tom_tat": mo[:250], "link": link,
                         "ngay": ngay.strftime("%d/%m") if ngay else "", "_ng": ngay.timestamp() if ngay else 0,
                         "nguon": nguon, "nganh": nganh,
