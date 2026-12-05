@@ -14,6 +14,8 @@ import kd_1, kd_2, kd_3
 KD = {**kd_1.KD, **kd_2.KD, **kd_3.KD}
 from nganh_sau import NGANH_SAU
 from vi_mo_nganh import VI_MO_NGANH
+from dk_nganh import DK_NGANH
+import dk_ma
 SAU = {**sau_1.SAU, **sau_2.SAU, **sau_3.SAU, **sau_4.SAU, **sau_5.SAU, **sau_6.SAU}
 from nhom_nganh import xep_nhom, THU_TU
 from nganh import tra_nganh
@@ -172,6 +174,8 @@ def tao_du_lieu():
         }
         if KD.get(ma):
             m["pt"]["kinh_doanh"] = KD[ma]
+        if dk_ma.DK.get(ma):
+            m["pt"]["dk_tot"], m["pt"]["dk_xau"] = tach(dk_ma.DK[ma][0]), tach(dk_ma.DK[ma][1])
         sau = SAU.get(ma)
         if sau:
             vt, hl, kk, da, td = sau
@@ -203,7 +207,7 @@ def tao_du_lieu():
              for i, (n, c) in enumerate(dem.items())]
     du_lieu = {"cap_nhat": NGAY + " (nội dung nền – chưa có số liệu giá & KQKD)", "nguong_ty": 1, "theo_ds": True,
                "vi_mo": VI_MO, "tong_quan_vi_mo": TONG_QUAN, "nganh": nganh, "hut_tien": None,
-               "thu_tu": THU_TU + list(KHAC), "ma": ma_out, "nganh_sau": NGANH_SAU, "vi_mo_nganh": VI_MO_NGANH}
+               "thu_tu": THU_TU + list(KHAC), "ma": ma_out, "nganh_sau": NGANH_SAU, "vi_mo_nganh": VI_MO_NGANH, "dk_nganh": DK_NGANH}
     return du_lieu
 
 
