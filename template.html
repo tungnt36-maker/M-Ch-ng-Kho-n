@@ -147,6 +147,8 @@ footer{color:var(--mute);font-size:13px}
 .ych li>i{font-style:normal;font-weight:800;color:var(--red);margin-right:5px}
 .ketl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15.5px}
 .nnd{margin-top:8px}.nnd summary{cursor:pointer;color:var(--mute);font-size:14px;margin-bottom:8px}
+.vm3{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.vm3 .vd{font-size:16.5px;margin-bottom:4px}.vm3 .r{font-size:15.5px;line-height:1.55;margin-top:4px}.vm3 .r>i{font-style:normal;font-weight:700;display:block;color:var(--mute);font-size:13.5px}
 </style>
 </head>
 <body>
@@ -297,6 +299,8 @@ function veDanhSach(ds, ten, theoNhomFlag){
         <div class="it"><span>📊 Chỉ báo cần theo dõi</span>${ul(ns.chi_bao)}</div>
         ${ns.dau_nganh && ns.dau_nganh!=="—"?`<div class="it"><span>🏆 Mã tiêu biểu</span>${esc(ns.dau_nganh)}</div>`:""}
       </div></div>`;
+    const vm3 = vmBaBuoc(ten);
+    if (vm3) h += `<div class="tipc" style="margin-bottom:12px"><div class="cat">🌐 Vĩ mô & chính sách tác động ngành</div>${vm3}</div>`;
     if (v) h += `<div class="tipc" style="margin-bottom:12px"><div class="cat">🆕 Cập nhật mới từ báo cáo CTCK & tin báo</div>
       ${v.tom_tat?`<div class="why" style="margin:6px 0 10px">${esc(v.tom_tat)}</div>`:""}
       ${v.so_lieu && v.so_lieu!==v.tom_tat?`<p class="note" style="margin:0 0 10px">📊 ${esc(v.so_lieu)}</p>`:""}
@@ -430,9 +434,6 @@ function chiTiet(m){
   ${tangTruong(m)}
   ${dinhGiaHTML(m)}
   ${khoiTuDoanh(m)}
-  <div class="muc"><h4>📈 Kết quả kinh doanh 8 quý</h4>
-    ${q.length ? bieuDo(q,"dt","Doanh thu") + bieuDo(q,"ln","Lợi nhuận") +
-      `<table><tr><th>Quý</th><th>DT</th><th>% cùng kỳ</th><th>LN</th><th>% cùng kỳ</th></tr>${q.slice().reverse().map(x=>`<tr><td>${x.ky}</td><td>${fmt(x.dt)}</td><td>${pct(x.gdt)}</td><td>${fmt(x.ln)}</td><td>${pct(x.gln)}</td></tr>`).join("")}</table>` : "<p class='note'>Chưa có số liệu – bấm biểu tượng “Quet so lieu so tay” trên Desktop để cập nhật.</p>"}</div>
   ${(()=>{ const ns = (D.nganh_sau||{})[m.nhom]||{};
     return `<div class="muc"><h4>🏭 Ngành làm gì & đang ở đâu trong chu kỳ</h4><div>${esc(ns.lam_gi||ng.lam_gi||"")}</div>
       ${ns.chu_ky?`<div class="why" style="margin-top:8px"><b>Chu kỳ ngành:</b> ${esc(ns.chu_ky)}</div>`:""}
@@ -444,7 +445,7 @@ function chiTiet(m){
       ${(ns.rui_ro||[]).length?`<details><summary class="note">Rủi ro chung của ngành</summary>${li(ns.rui_ro)}</details>`:""}</div>
     <div class="muc"><h4>🏗️ Dự án / mảng đang ưu tiên</h4>${li(pt.du_an)}</div>
     ${(pt.uu_diem||[]).length||(pt.van_de||[]).length?`<div class="muc"><h4>✅ Ưu điểm · ⚠️ Vấn đề doanh nghiệp</h4>${li(pt.uu_diem)}${(pt.van_de||[]).length?`<ul>${pt.van_de.map(x=>`<li>⚠️ ${esc(x)}</li>`).join("")}</ul>`:""}</div>`:""}
-    <div class="muc"><h4>🌐 Vĩ mô & chính sách tác động</h4>${pt.chinh_sach?`<div class="warn" style="margin-bottom:6px">${esc(pt.chinh_sach)}</div>`:""}${li(ng.vi_mo)}</div>
+    <div class="muc"><h4>🌐 Vĩ mô & chính sách tác động</h4>${vmBaBuoc(m.nhom) || (pt.chinh_sach?`<div class="warn">${esc(pt.chinh_sach)}</div>`:"") + li(ng.vi_mo)}</div>
     <div class="muc"><h4>📰 Tin tức mới & tác động <span class="note">(${esc(pt.nguon_tin||"tự chấm")})</span></h4>
       ${pt.tom_tat_tin?`<div class="why" style="margin-bottom:8px">${esc(pt.tom_tat_tin)}</div>`:""}
       ${pt.cung_co?`<div class="warn" style="margin-bottom:8px">🔎 ${esc(pt.cung_co)}</div>`:""}
@@ -453,7 +454,10 @@ function chiTiet(m){
     ${(m.su_kien||[]).length ? `<div class="muc"><h4>📅 Sự kiện doanh nghiệp</h4><ul>${m.su_kien.map(s=>`<li><b>${esc(s.ngay)}</b> ${esc(s.noi_dung)}</li>`).join("")}</ul></div>` : ""}
     <div class="muc"><h4>📌 Nhà đầu tư cần theo dõi</h4>${li([...(pt.can_chu_y||[]), ...(pt.theo_doi||[]), ...(pt.luu_y||[]).filter(x=>/MA50|đỉnh|Giá/.test(x))])}
       ${(ns.chi_bao||[]).length?`<details><summary class="note">Chỉ báo ngành cần theo dõi</summary>${li(ns.chi_bao)}</details>`:""}</div>
-    <div class="muc"><h4>🧠 Phân tích chung</h4><div class="why">${esc(pt.phan_tich)}</div></div>`; })()}
+    <div class="muc"><h4>🧠 Phân tích chung – ý chính</h4>${ptGach(m, ns)}</div>`; })()}
+  <div class="muc"><h4>📈 Kết quả kinh doanh 8 quý</h4>
+    ${q.length ? bieuDo(q,"dt","Doanh thu") + bieuDo(q,"ln","Lợi nhuận") +
+      `<table><tr><th>Quý</th><th>DT</th><th>% cùng kỳ</th><th>LN</th><th>% cùng kỳ</th></tr>${q.slice().reverse().map(x=>`<tr><td>${x.ky}</td><td>${fmt(x.dt)}</td><td>${pct(x.gdt)}</td><td>${fmt(x.ln)}</td><td>${pct(x.gln)}</td></tr>`).join("")}</table>` : "<p class='note'>Chưa có số liệu – bấm biểu tượng “Quet so lieu so tay” trên Desktop để cập nhật.</p>"}</div>
   </article>`;
 }
 
@@ -501,6 +505,32 @@ function nhinNhanh(m){
   if (!tiles.length && !l) return "";
   return `<div class="muc nn"><h4>🎯 Ý chính để chém</h4>${ket?`<div class="ketl">📍 Bức tranh chung: ${ket}</div>`:""}
     ${l?`<ul class="ych">${l}</ul>`:""}${tiles.length?`<details class="nnd"><summary>Xem bảng chấm điểm</summary><div class="nng">${tiles.join("")}</div></details>`:""}</div>`;
+}
+
+// ---------------- vĩ mô: vấn đề → tác động → hướng xử lý
+function vmBaBuoc(nhom){
+  const ds = (D.vi_mo_nganh||{})[nhom]; if (!ds || !ds.length) return "";
+  return ds.map((v,i) => `<div class="vm3"><div class="vd"><b>${i+1}. ${esc(v[0])}</b></div>
+    <div class="r"><i>💥 Tác động</i>${esc(v[1])}</div><div class="r"><i>✅ Hướng xử lý · theo dõi</i>${esc(v[2])}</div></div>`).join("");
+}
+// ---------------- phân tích chung dạng gạch đầu dòng
+function ptGach(m, ns){
+  const pt = m.pt||{}, n = m.nhin_nhanh||{}, q = m.kqkd||[], ql = q[q.length-1];
+  const cau1 = t => String(t||"").split(/(?<=\.)\s/)[0];
+  const g = (ic, ten, ds) => (ds = (Array.isArray(ds)?ds:[ds]).filter(Boolean)).length ? `<li><i>${ic} ${ten}</i>${ds.map(esc).join(" · ")}</li>` : "";
+  const so = [];
+  if (ql && ql.gln!=null) so.push(Math.abs(ql.gln) < 1 ? `lợi nhuận ${ql.ky} đi ngang so cùng kỳ` : `lợi nhuận ${ql.ky} ${ql.gln>0?"tăng":"giảm"} ${fmt(Math.abs(ql.gln),0)}% so cùng kỳ`);
+  if (n.dinh_gia) so.push(`định giá ${n.dinh_gia.muc.toLowerCase()} so trung bình 3 năm`);
+  if (n.xu_huong) so.push(`giá đang ${n.xu_huong.muc.toLowerCase()}`);
+  if (n.no_vay && n.no_vay.so!=null) so.push(`nợ vay ${n.no_vay.muc.toLowerCase()}`);
+  return `<ul class="ych">
+    ${g("💼","Làm gì:", cau1(pt.kinh_doanh || m.gioi_thieu))}
+    ${g("🔄","Ngành:", cau1(ns.chu_ky))}
+    ${g("✅","Điểm cộng:", (pt.huong_loi||pt.uu_diem||[]).slice(0,2))}
+    ${g("⚠️","Điểm trừ:", (pt.kho_khan_rieng||pt.van_de||[]).slice(0,2))}
+    ${g("📊","Số liệu:", so.join(", "))}
+    ${g("👀","Theo dõi:", [...(pt.can_chu_y||[]), ...(pt.theo_doi||[])].slice(0,2))}
+  </ul>`;
 }
 
 // ---------------- tăng trưởng theo quý
