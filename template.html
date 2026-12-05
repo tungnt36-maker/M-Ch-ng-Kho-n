@@ -165,6 +165,8 @@ details.gap .gnd{padding:6px 0 2px}
 .dk2 .tot{background:#e6f5ec66;border-color:#0b7d4355}.dk2 .tot b{color:#0b7d43}.dk2 .xau{background:#fde8eb66;border-color:#c8102e44}.dk2 .xau b{color:#c8102e}
 .htai{margin-top:10px;background:var(--card);border:1.5px solid var(--gold);border-radius:10px;padding:10px 12px}.htai ul{margin:4px 0;padding-left:18px}.htai li{margin:4px 0}
 .htai .kl{margin-top:6px;font-size:15.5px}
+.tqh{font-weight:800;color:var(--red);margin:8px 0 2px;font-size:15.5px}.tqh:first-child{margin-top:0}
+.tqd{margin:0 0 4px;padding-left:18px}.tqd li{margin:4px 0;line-height:1.5}.tq .tqd li{color:#1b1412 !important}.tq .tqh{color:#c8102e}
 </style>
 </head>
 <body>
@@ -253,7 +255,18 @@ function veLich(){
 $("#tearBtn").onclick = () => { calIdx++; const c=$("#cal"); c.classList.remove("tear"); void c.offsetWidth; c.classList.add("tear"); veLich(); };
 $("#calXem").onclick = () => di("m=" + POOL[calIdx % POOL.length]);
 veLich();
-$("#tomTat").textContent = D.tong_quan_vi_mo || "Chưa có tóm tắt.";
+function veTomTat(t){
+  t = String(t||"").trim(); if (!t) return "Chưa có tóm tắt.";
+  if (!/^[■•]/m.test(t)) {   // bản cũ dạng đoạn văn → tách câu thành gạch đầu dòng
+    return `<ul class="tqd">${t.split(/(?<=[.;])\s+/).filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  }
+  let h = "", mo = false;
+  t.split("\n").forEach(l => { l = l.trim(); if (!l) return;
+    if (l.startsWith("■")) { if (mo) h += "</ul>"; h += `<div class="tqh">${esc(l.slice(1).trim())}</div><ul class="tqd">`; mo = true; }
+    else { if (!mo) { h += `<ul class="tqd">`; mo = true; } h += `<li>${esc(l.replace(/^[•\-]\s*/,""))}</li>`; } });
+  return h + (mo ? "</ul>" : "");
+}
+$("#tomTat").innerHTML = veTomTat(D.tong_quan_vi_mo);
 $("#tinNhanh").innerHTML = VM.slice(0,4).map(t => `<li>${esc(t.tieu_de)}</li>`).join("");
 $("#xemViMo").onclick = () => di("vimo");
 document.querySelector(".luu").insertAdjacentHTML("beforeend", `<button class="btn" type="button" onclick="di('loc')">🔎 Bộ lọc chọn mã</button>`);
@@ -402,7 +415,7 @@ function tinVM(t){
 }
 function veViMo(){
   datTieuDe("Tin vĩ mô tuần"); $("#search").hidden = true; dsHienTai = [];
-  $("#listBody").innerHTML = `<div class="tipc"><div class="cat">Tóm tắt để nói trên live</div><div class="why">${esc(D.tong_quan_vi_mo||"")}</div></div>`
+  $("#listBody").innerHTML = `<div class="tipc"><div class="cat">Tóm tắt để nói trên live</div><div class="why">${veTomTat(D.tong_quan_vi_mo)}</div></div>`
     + `<div class="tipc">${VM.length ? VM.map(tinVM).join("") : "<p class='note'>Chưa có tin.</p>"}</div>`
     + ((D.ctck_vm||[]).length ? `<div class="tipc"><div class="cat">🏦 Báo cáo vĩ mô – chiến lược của công ty chứng khoán</div>${bangBC(D.ctck_vm)}</div>` : "");
 }

@@ -906,26 +906,44 @@ def tin_bao_ma(ma):
 
 
 def tom_tat_vi_mo(vm):
-    """Tóm tắt tuần: có AI thì AI viết, không thì gom các tin nổi bật theo nhóm ngành."""
-    if KHOA:
-        j = ai("Chuyên gia vĩ mô & chứng khoán VN. Từ các tin tuần này, viết 5-7 câu tóm tắt để nói trên livestream "
-               "(lãi suất, tỷ giá, đầu tư công, dòng vốn, ngành hưởng lợi/bất lợi). Không bịa số. Trả JSON {\"tong_quan\":\"...\"}\n"
-               + "\n".join("- " + v["tieu_de"] for v in vm[:30]), 1500)
-        if j and j.get("tong_quan"):
-            return j["tong_quan"]
-    tot = [v["tieu_de"] for v in vm if v.get("muc_do") == "tích cực"][:3]
-    xau = [v["tieu_de"] for v in vm if v.get("muc_do") == "tiêu cực"][:3]
+    """Tóm tắt tuần dạng gạch đầu dòng. Dòng bắt đầu '■' là tiêu đề nhóm, '•' là ý.
+    Còn lượt Gemini thì Gemini viết, hết lượt thì Python tự gom."""
+    if KHOA and con_ai():
+        j = ai("Chuyên gia vĩ mô & chứng khoán Việt Nam. Từ các tin tuần này, viết tóm tắt để nói trên livestream, "
+               "GẠCH ĐẦU DÒNG, mỗi ý 1 câu ngắn dưới 25 chữ, lời dễ hiểu, có số liệu nếu tin có, không bịa số.\n"
+               "Trả JSON: {\"diem_chinh\":[\"3-4 ý: lãi suất, tỷ giá, dòng tiền, chính sách nổi bật nhất tuần\"],"
+               "\"nganh_loi\":[\"2-3 ý: ngành nào hưởng lợi và vì sao\"],\"nganh_hai\":[\"2-3 ý: ngành nào bất lợi và vì sao\"],"
+               "\"theo_doi\":[\"2-3 sự kiện cần theo dõi tuần tới\"]}\n"
+               + "\n".join("- " + v["tieu_de"] for v in vm[:35]), 1800)
+        if j and any(j.get(k) for k in ("diem_chinh", "nganh_loi", "nganh_hai", "theo_doi")):
+            out = []
+            for k, ten in (("diem_chinh", "Điểm chính tuần"), ("nganh_loi", "Ngành hưởng lợi"), ("nganh_hai", "Ngành bất lợi"), ("theo_doi", "Cần theo dõi")):
+                if isinstance(j.get(k), list) and j[k]:
+                    out.append("■ " + ten)
+                    out += ["• " + str(x).lstrip("•- ").strip() for x in j[k]]
+            return "\n".join(out)
+    VI_MO_TU = re.compile(r"lãi suất|tỷ giá|USD/VND|Fed|NHNN|tín dụng|CPI|lạm phát|GDP|giải ngân|đầu tư công|xuất khẩu|nhập khẩu|FDI|"
+                          r"thuế|ngân sách|trái phiếu|thanh khoản|dòng vốn|khối ngoại|nâng hạng|giá dầu|giá điện|quy hoạch|nghị định|nghị quyết", re.I)
+    chinh = [v for v in vm if VI_MO_TU.search(v["tieu_de"])] or vm
+    tot = [v for v in chinh if v.get("muc_do") == "tích cực"][:3]
+    xau = [v for v in chinh if v.get("muc_do") == "tiêu cực"][:3]
     dem = {}
     for v in vm:
         for n in v.get("nganh", []):
             dem[n] = dem.get(n, 0) + 1
     nong = ", ".join(n for n, _ in sorted(dem.items(), key=lambda x: -x[1])[:4])
-    out = f"Tuần này có {len(vm)} tin vĩ mô đáng chú ý, nhắc nhiều tới: {nong}. "
+    ngan = lambda t, n=110: t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
+    out = ["■ Điểm chính tuần",
+           f"• {len(vm)} tin vĩ mô – ngành được nhắc nhiều nhất: {nong}",
+           f"• Tâm lý tin: {sum(1 for v in vm if v.get('muc_do') == 'tích cực')} tích cực, "
+           f"{sum(1 for v in vm if v.get('muc_do') == 'tiêu cực')} tiêu cực"]
     if tot:
-        out += "Tin tích cực: " + "; ".join(tot) + ". "
+        out.append("■ Tin tốt")
+        out += [f"• {ngan(v['tieu_de'])}" + (f" → {ngan(v['tac_dong'].split(' • ')[0], 90)}" if v.get("tac_dong") else "") for v in tot]
     if xau:
-        out += "Tin cần lưu ý: " + "; ".join(xau) + "."
-    return out
+        out.append("■ Tin cần lưu ý")
+        out += [f"• {ngan(v['tieu_de'])}" + (f" → {ngan(v['tac_dong'].split(' • ')[0], 90)}" if v.get("tac_dong") else "") for v in xau]
+    return "\n".join(out)
 
 
 # ---------------------------------------------------------------- GEMINI (tùy chọn)
@@ -982,6 +1000,88 @@ def ai(prompt, max_tok=1500):
     return None
 
 
+_HET_TIM = set()
+
+
+def ai_tim(prompt, max_tok=3000):
+    """Gemini + Google Search: tự tìm tin mới trên mạng rồi phân tích. Trả (json, [nguồn])."""
+    for model in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+        for k in KHOA:
+            if (k, model) in _HET_TIM or (k, model) in _HET:
+                continue
+            body = {"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
+                    "generationConfig": {"maxOutputTokens": max_tok, "temperature": 0.3}}
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                data=json.dumps(body).encode(), headers={"x-goog-api-key": k, "Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=120, context=_CTX) as r:
+                    j = json.loads(r.read().decode())
+                c = j["candidates"][0]
+                txt = "".join(p.get("text", "") for p in c["content"]["parts"])
+                nguon = [{"uri": g["web"].get("uri", ""), "title": g["web"].get("title", "")}
+                         for g in (c.get("groundingMetadata") or {}).get("groundingChunks", []) if g.get("web")]
+                return json.loads(txt[txt.index("{"): txt.rindex("}") + 1]), nguon
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    _HET_TIM.add((k, model))
+                elif e.code in (401, 403):
+                    _HET.update({(k, "gemini-2.5-flash"), (k, "gemini-2.5-flash-lite")})
+                elif e.code == 400:
+                    _HET_TIM.add((k, model))      # model/khóa không hỗ trợ Google Search
+            except Exception:
+                pass
+    return None, []
+
+
+def con_tim():
+    return any((k, md) not in _HET_TIM and (k, md) not in _HET for k in KHOA for md in ("gemini-2.5-flash", "gemini-2.5-flash-lite"))
+
+
+# ---------- Python tự nhận xét tin (dùng khi Gemini hết lượt)
+LUAT_TIN = [
+    (r"lãi kỷ lục|lợi nhuận (tăng|kỷ lục)|lãi (tăng|lớn|gấp)|vượt kế hoạch|doanh thu (tăng|kỷ lục)", "tích cực", "Kết quả kinh doanh tốt – nền tảng hỗ trợ giá, xem lợi nhuận có bền không (cốt lõi hay đột biến)."),
+    (r"lỗ|lợi nhuận giảm|lãi giảm|doanh thu giảm|sụt giảm|không đạt kế hoạch", "tiêu cực", "Kết quả kinh doanh xấu đi – áp lực lên giá, cần xem nguyên nhân tạm thời hay kéo dài."),
+    (r"trúng thầu|ký hợp đồng|hợp đồng (lớn|mới)|khởi công|đơn hàng", "tích cực", "Thêm việc, thêm hợp đồng – doanh thu các quý tới có cơ sở tăng."),
+    (r"cổ tức|chia thưởng|trả cổ tức", "tích cực", "Có cổ tức – hút dòng tiền trước ngày chốt quyền, giá thường điều chỉnh sau ngày giao dịch không hưởng quyền."),
+    (r"phát hành|tăng vốn|chào bán|ESOP|chuyển đổi trái phiếu", "trung tính", "Tăng vốn – có tiền mở rộng nhưng pha loãng EPS, xem giá phát hành so giá thị trường."),
+    (r"khối ngoại (mua|gom)|mua ròng", "tích cực", "Dòng tiền lớn đang mua vào – hỗ trợ giá ngắn hạn."),
+    (r"khối ngoại bán|bán ròng|xả", "tiêu cực", "Dòng tiền lớn đang bán ra – áp lực cung ngắn hạn."),
+    (r"thoái vốn|bán vốn|đấu giá cổ phần", "trung tính", "Thay đổi cổ đông – có thể kéo nhà đầu tư chiến lược, nhưng cũng tạo nguồn cung cổ phiếu."),
+    (r"mua lại cổ phiếu|cổ phiếu quỹ|lãnh đạo (mua|đăng ký mua)|cổ đông lớn mua", "tích cực", "Người trong cuộc mua vào – tín hiệu tự tin về giá trị doanh nghiệp."),
+    (r"(lãnh đạo|cổ đông lớn|người nhà).*(bán|đăng ký bán)|bán giải chấp", "tiêu cực", "Người trong cuộc hoặc cổ đông lớn bán ra – tạo cung và tâm lý e ngại."),
+    (r"khởi tố|bắt|điều tra|xử phạt|vi phạm|thanh tra", "tiêu cực", "Rủi ro pháp lý – ảnh hưởng tâm lý mạnh, cần theo dõi mức độ liên quan tới hoạt động kinh doanh."),
+    (r"hạn chế giao dịch|cảnh báo|kiểm soát|hủy niêm yết|đình chỉ", "tiêu cực", "Bị đưa vào diện cảnh báo/hạn chế – không được margin, thanh khoản giảm."),
+    (r"thoát (diện|khỏi)|ra khỏi diện|được (giao dịch|margin) trở lại", "tích cực", "Thoát diện hạn chế – được margin trở lại, dòng tiền quay lại."),
+    (r"tím trần|tăng trần|bứt phá|tăng mạnh|đỉnh", "tích cực", "Giá đang mạnh – xem vol có xác nhận không, tránh mua đuổi khi đã tăng nóng."),
+    (r"giảm sàn|lao dốc|giảm mạnh|đáy", "tiêu cực", "Giá đang yếu – chờ tín hiệu cầu bắt đáy rõ ràng."),
+    (r"định giá (thấp|rẻ|hấp dẫn)|bắt đáy|chiết khấu", "tích cực", "Được đánh giá rẻ – hấp dẫn dòng tiền giá trị nếu lợi nhuận không xấu đi."),
+    (r"nâng hạng|ETF|vào rổ", "tích cực", "Liên quan rổ chỉ số/ETF – có dòng tiền thụ động mua vào."),
+]
+
+
+def nhan_xet_tin(t):
+    td = (t.get("tieu_de", "") + " " + t.get("tom_tat", "")).lower()
+    for mau, md, cau in LUAT_TIN:
+        if re.search(mau, td):
+            return md, cau
+    md = muc_do(td)
+    return md, ("Hỗ trợ tâm lý – xem giá có phản ứng cùng vol lớn không." if md == "tích cực"
+                else "Gây áp lực tâm lý – theo dõi giá có giữ được nền không." if md == "tiêu cực"
+                else "Tin thông tin, ít tác động trực tiếp tới lợi nhuận ngắn hạn.")
+
+
+def tom_tat_tin_python(ma, tins):
+    if not tins:
+        return ""
+    a = sum(1 for t in tins if t.get("muc_do") == "tích cực")
+    b = sum(1 for t in tins if t.get("muc_do") == "tiêu cực")
+    xu = "tâm lý nghiêng tích cực" if a > b else "tâm lý nghiêng tiêu cực" if b > a else "tin trái chiều"
+    nong = tins[0]
+    return (f"{len(tins)} tin gần đây về {ma}: {a} tích cực, {b} tiêu cực → {xu}. "
+            f"Tin mới nhất ({nong.get('ngay', '')}): “{nong['tieu_de']}” – {nong.get('tac_dong', '')}")
+
+
 # ---------------------------------------------------------------- GHÉP DỮ LIỆU
 def quet_ma(m):
     ma = m["ma"]
@@ -1010,11 +1110,12 @@ def lam_giau(m, g, q, cs, tin, sk, vm_nhom):
     tin = sorted([t for t in tin if _ng(t) >= moc or _ng(t).year == 1970], key=_ng, reverse=True)
     m["tin_tuc"] = tin
     tin_pt = []
-    for t in tin[:6]:
-        md = muc_do(t["tieu_de"])
-        tin_pt.append({**t, "muc_do": md, "tac_dong": "Hỗ trợ kỳ vọng – xem giá có phản ứng với vol lớn không." if md == "tích cực"
-                       else "Gây áp lực tâm lý – theo dõi giá có thủng nền không." if md == "tiêu cực"
-                       else "Tin thông tin, ít tác động trực tiếp tới lợi nhuận ngắn hạn."})
+    for t in tin[:8]:
+        md, cau = nhan_xet_tin(t)
+        tin_pt.append({**t, "muc_do": md, "tac_dong": cau})
+    if tin_pt:
+        pt["tom_tat_tin"] = tom_tat_tin_python(m["ma"], tin_pt)
+        pt["nguon_tin"] = "Python tự nhận xét"
     da = {t["tieu_de"] for t in tin_pt}
     pt["tin_tuc_pt"] = tin_pt + [v for v in vm_nhom if v["tieu_de"] not in da][:3]
     # điểm lưu ý từ số liệu
@@ -1188,8 +1289,6 @@ def ai_ma(m, vm_nhom):
     tin = "\n".join(f"- {t['ngay']} [{t.get('nguon','')}] {t['tieu_de']}" + (f" – {t['tom_tat'][:160]}" if t.get('tom_tat') else "") for t in m["tin_tuc"][:10])
     bc = "\n".join(f"- {b['ngay']} {b['ctck']}: {b['kn']} giá MT {b['gia_mt']} – {b['tieu_de']}" for b in (m.get("ctck") or {}).get("ds", [])[:8])
     vm = "\n".join("- " + v["tieu_de"] for v in vm_nhom[:8])
-    if not m["tin_tuc"] and not (m.get("ctck") or {}).get("ds") and not vm_nhom:
-        return                                   # không có tin mới → khỏi tốn lượt AI
     pr = f"""Bạn là chuyên viên phân tích cổ phiếu Việt Nam. Nhiệm vụ: PHÂN TÍCH TIN MỚI của mã {m['ma']} – {m['ten']} (nhóm {m['nhom']}).
 Viết tiếng Việt dễ hiểu, cụ thể, chỉ dùng dữ liệu dưới đây, không bịa số, không khuyến nghị mua bán.
 Kinh doanh chính: {pt.get('kinh_doanh','')}
@@ -1212,15 +1311,33 @@ Trả về đúng JSON:
 "nhan_dinh_ctck":"2-3 câu tóm tắt các CTCK đang nhìn doanh nghiệp thế nào (bỏ trống nếu không có báo cáo)",
 "can_chu_y":["2-3 điều cần chú ý ngay từ tin mới: sự kiện sắp tới, mốc giá, rủi ro"],
 "dk_danh_dau":[{{"dk":"chép NGUYÊN VĂN từng điều kiện thuận lợi/khó khăn ở trên","trang_thai":"đang xảy ra|chưa|không rõ"}}]}}"""
+    # 1) Gemini tự tìm tin trên Google + phân tích
+    if con_tim():
+        pr_tim = (f"Dùng Google Search tìm TIN MỚI NHẤT (30 ngày gần đây, hôm nay {dt.date.today():%d/%m/%Y}) về cổ phiếu {m['ma']} – {m['ten']} "
+                  "trên báo tài chính uy tín Việt Nam (CafeF, Vietstock, VnEconomy, Báo Đầu tư, Người Quan Sát, Thanh Niên, VnExpress…): "
+                  "kết quả kinh doanh, dự án, hợp đồng, cổ tức, phát hành, giao dịch cổ đông lớn, pháp lý, nhận định CTCK. "
+                  "Bỏ qua bài tổng hợp nhiều mã chỉ nhắc thoáng qua. Chỉ dùng tin có thật tìm được, không bịa.\n\n" + pr +
+                  '\n\nThêm khóa "tin_moi":[{"tieu_de":"","ngay":"dd/mm/yyyy","nguon":"tên báo","muc_do":"tích cực|tiêu cực|trung tính","tac_dong":"1-2 câu"}] '
+                  "(tối đa 6 tin mới nhất tìm được). Chỉ trả về JSON, không giải thích thêm.")
+        j, nguon = ai_tim(pr_tim, 3500)
+        if j:
+            j["_nguon"] = nguon
+            ghi_cache(m["ma"], "ai", j)
+            ap_ai(m, j)
+            return
+    # 2) Gemini phân tích tin Python đã quét (không tìm thêm)
+    if not m["tin_tuc"] and not (m.get("ctck") or {}).get("ds") and not vm_nhom:
+        return
     j = ai(pr, 4000) if con_ai() else None
     if j:
         ghi_cache(m["ma"], "ai", j)
         ap_ai(m, j)
-    else:
-        cu = cache_cu(m["ma"], "ai")
-        if cu:
-            ap_ai(m, cu)
-            m["pt"]["nguon_tin"] = "AI Gemini (bản gần nhất)"
+        return
+    # 3) Hết lượt: dùng bài Gemini gần nhất (≤7 ngày), không có thì giữ nhận xét của Python
+    cu = cache_cu(m["ma"], "ai")
+    if cu:
+        ap_ai(m, cu)
+        m["pt"]["nguon_tin"] = "AI Gemini (bản gần nhất)"
 
 
 def ap_ai(m, j):
@@ -1233,11 +1350,28 @@ def ap_ai(m, j):
         pt["can_chu_y"] = j["can_chu_y"]
     if isinstance(j.get("dk_danh_dau"), list):
         pt["dk_dd"] = [x for x in j["dk_danh_dau"] if isinstance(x, dict) and x.get("dk")]
+    moi = []
+    for x in (j.get("tin_moi") or [])[:6]:
+        if not isinstance(x, dict) or not x.get("tieu_de"):
+            continue
+        link = ""
+        for g in j.get("_nguon") or []:
+            if x.get("nguon") and x["nguon"].lower().split()[0] in (g.get("title", "") or "").lower():
+                link = g.get("uri", ""); break
+        moi.append({"tieu_de": x["tieu_de"], "ngay": x.get("ngay", ""), "nguon": (x.get("nguon") or "") + " · Gemini tìm",
+                    "link": link, "muc_do": x.get("muc_do", ""), "tac_dong": x.get("tac_dong", ""), "ai": True})
+    if moi:
+        k = lambda t: re.sub(r"\W+", "", t.get("tieu_de", "").lower())[:50]
+        da = {k(t) for t in moi}
+        cu = [t for t in pt.get("tin_tuc_pt", []) if not t.get("nganh") and k(t) not in da]
+        nganh = [t for t in pt.get("tin_tuc_pt", []) if t.get("nganh")]
+        pt["tin_tuc_pt"] = moi + cu[:max(0, 8 - len(moi))] + nganh
+        m["tin_tuc"] = moi + [t for t in m.get("tin_tuc", []) if k(t) not in da]
     goc = {t["tieu_de"]: t for t in pt.get("tin_tuc_pt", [])}
     for x in j.get("tac_dong_tin", []) or []:
         if x.get("tieu_de") in goc:
             goc[x["tieu_de"]].update({"muc_do": x.get("muc_do", ""), "tac_dong": x.get("tac_dong", ""), "ai": True})
-    pt["nguon_tin"] = "AI Gemini"
+    pt["nguon_tin"] = "AI Gemini tự tìm & phân tích" if moi else "AI Gemini"
 
 
 def main(gioi_han=0):
