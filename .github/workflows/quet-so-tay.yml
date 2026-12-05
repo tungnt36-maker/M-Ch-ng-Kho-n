@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "45 10 * * *"   # 17h45 giờ VN, mỗi ngày
   workflow_dispatch:         # bấm Run workflow để quét ngay
+  push:                      # đẩy code mới lên là tự quét lại
+    branches: [main]
+    paths-ignore: ["index.html", "So tay ma co phieu.html", "README.md"]
 
 permissions:
   contents: write
