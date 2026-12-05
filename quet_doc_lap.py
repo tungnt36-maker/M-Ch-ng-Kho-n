@@ -967,6 +967,7 @@ KHOA = []
 _HET = set()
 
 
+AI_HAN = [0.0]         # hạn chót cho phần Gemini (để GitHub không bị ngắt giữa chừng)
 AI_LOI = {}            # chẩn đoán lỗi Gemini: mã lỗi -> số lần + mẫu thông báo
 _MODEL = {}
 
@@ -1012,7 +1013,13 @@ def bao_loi(e, noi=""):
     x["so"] += 1
 
 
+def het_gio():
+    return AI_HAN[0] and time.time() > AI_HAN[0]
+
+
 def con_ai():
+    if het_gio():
+        return False
     return any((k, md) not in _HET for k in KHOA for md in ds_model(k))
 
 
@@ -1045,6 +1052,15 @@ def ai(prompt, max_tok=1500):
             except urllib.error.HTTPError as e:
                 bao_loi(e, f"ai {model}")
                 if e.code == 429:
+                    if not het_gio():
+                        time.sleep(15)
+                        try:
+                            with urllib.request.urlopen(req, timeout=90, context=_CTX) as r:
+                                j = json.loads(r.read().decode())
+                            txt = "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"])
+                            return json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
+                        except Exception:
+                            pass
                     _HET.add((k, model))
                 elif e.code in (401, 403):
                     _HET.update({(k, md) for md in ds_model(k)})
@@ -1091,6 +1107,8 @@ def ai_tim(prompt, max_tok=3000):
 
 
 def con_tim():
+    if het_gio():
+        return False
     return any((k, md) not in _HET_TIM and (k, md) not in _HET for k in KHOA for md in ds_model(k))
 
 
@@ -1428,6 +1446,8 @@ def ap_ai(m, j):
 def main(gioi_han=0):
     global KHOA
     KHOA = khoa_gemini()
+    if KHOA:
+        AI_HAN[0] = time.time() + float(os.getenv("AI_PHUT", "75")) * 60
     d = NEN.tao_du_lieu()
     ds = d["ma"][:gioi_han] if gioi_han else d["ma"]
     log(f"Quét {len(ds)} mã, {SO_LUONG} luồng" + (f", AI Gemini {len(KHOA)} khóa" if KHOA else ", không dùng AI"))
