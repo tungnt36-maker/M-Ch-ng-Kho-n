@@ -608,9 +608,15 @@ function dieuKien(m){
   const pt = m.pt||{}, dn = (D.dk_nganh||{})[m.nhom]||[[],[]], ns = (D.nganh_sau||{})[m.nhom]||{};
   const tot = pt.dk_tot && pt.dk_tot.length ? pt.dk_tot : dn[0], xau = pt.dk_xau && pt.dk_xau.length ? pt.dk_xau : dn[1];
   if (!(tot||[]).length && !(xau||[]).length) return "";
-  const DD = {}; (pt.dk_dd||[]).forEach(x => { if (x && x.dk) DD[x.dk.trim()] = x.trang_thai; });
+  const DD = {}, LD = {}; (pt.dk_dd||[]).forEach(x => { if (x && x.dk) { DD[x.dk.trim()] = x.trang_thai; if (x.ly_do) LD[x.dk.trim()] = x.ly_do; } });
+  // hai điều kiện ngược nhau cùng "đang" → đánh dấu trái chiều
+  const chu = t => t.toLowerCase().split(/[,;]/)[0].replace(/tăng|giảm|cao|thấp|mạnh|yếu|tốt|xấu/g,"").replace(/\s+/g," ").trim();
+  (tot||[]).forEach(a => (xau||[]).forEach(b => { if (/đang/.test(DD[a.trim()]||"") && /đang/.test(DD[b.trim()]||"") && chu(a) && chu(a) === chu(b)) { DD[a.trim()] = DD[b.trim()] = "trái chiều"; } }));
   let auto = {};
-  const dau = x => { const t = DD[x.trim()] || (auto[x.trim()] ? auto[x.trim()] + " (số liệu)" : ""); return !t ? "" : /đang/.test(t) ? ' <span class="pill r">🟢 đang xảy ra</span>' : /chưa/.test(t) ? ' <span class="pill n">⚪ chưa</span>' : ""; };
+  const dau = x => { const k = x.trim(), t = DD[k] || (auto[k] ? auto[k] + " (số liệu)" : "");
+    const nhan = !t ? "" : /trái/.test(t) ? ' <span class="pill d">⚠️ tin trái chiều</span>' : /một phần/.test(t) ? ' <span class="pill n">🟡 một phần</span>'
+      : /đang/.test(t) ? ' <span class="pill r">🟢 đang xảy ra</span>' : /chưa/.test(t) ? ' <span class="pill n">⚪ chưa</span>' : "";
+    return nhan + (LD[k] && nhan ? `<div class="note" style="font-size:13px;margin:2px 0 0">${esc(LD[k])}</div>` : ""); };
   const n = m.nhin_nhanh||{}, q = m.kqkd||[], ql = q[q.length-1], qt = q[q.length-2], kn = m.khoi_ngoai||{}, td = m.tu_doanh||{}, g = m.gia_dl||{};
   const dt = (m.ctck||{}).dong_thuan, tins = (pt.tin_tuc_pt||[]).filter(t => !t.nganh);
   const ht = [], s1 = t => String(t||"").split(/(?<=\.)\s/)[0], y = t => `<div class="ng">→ ${t}</div>`;
@@ -674,7 +680,7 @@ function dieuKien(m){
   return `<div class="muc dkien"><h4>⚖️ Thuận lợi khi nào – Khó khăn khi nào – Hiện tại ra sao</h4>
     <div class="dk2"><div class="o tot"><b>✅ Thuận lợi khi</b><ul>${(tot||[]).map(x=>`<li>${esc(x)}${dau(x)}</li>`).join("")}</ul></div>
     <div class="o xau"><b>⛔ Khó khăn khi</b><ul>${(xau||[]).map(x=>`<li>${esc(x)}${dau(x)}</li>`).join("")}</ul></div></div>
-    ${(pt.dk_dd||[]).length||Object.keys(auto).length?`<p class="note" style="margin:6px 0 0">🟢 = đang xảy ra · ⚪ = chưa thấy (theo số liệu quét${(pt.dk_dd||[]).length?" và tin mới do AI đọc":""})</p>`:""}
+    ${(pt.dk_dd||[]).length||Object.keys(auto).length?`<p class="note" style="margin:6px 0 0">🟢 = đang xảy ra · 🟡 = đúng một phần · ⚪ = chưa thấy (theo số liệu quét${(pt.dk_dd||[]).length?" và tin mới do AI đọc":""})</p>`:""}
     <div class="htai"><b>📍 Hiện tại</b>${ht.length ? `<ul>${ht.map(x=>`<li>${x}</li>`).join("")}</ul>${tongKet}${ket}` : `<p class="note">Chưa có số liệu quét – chạy quét để máy tự đánh giá hiện tại.</p>`}
     ${pt.cung_co?`<div class="warn" style="margin-top:6px">🔎 ${esc(pt.cung_co)}</div>`:""}</div></div>`;
 }

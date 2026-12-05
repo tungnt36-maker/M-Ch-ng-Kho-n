@@ -81,8 +81,8 @@ DK = {
 "NKG": ("Mở được thị trường xuất khẩu mới", "Thuế chống bán phá giá tôn ở Mỹ, EU"),
 "TLH": ("Giá thép tăng", "Giá thép giảm"),
 # PHÂN BÓN, HÓA CHẤT, NHỰA
-"DPM": ("Giá urê tăng, giá khí giảm", "Giá urê giảm, giá khí tăng"),
-"DCM": ("Giá urê tăng, xuất khẩu tốt", "Giá urê giảm, bảo dưỡng nhà máy"),
+"DPM": ("Giá urê tăng|Giá khí đầu vào giảm", "Giá urê giảm|Giá khí đầu vào tăng"),
+"DCM": ("Giá urê tăng|Xuất khẩu urê tốt", "Giá urê giảm|Nhà máy bảo dưỡng dài ngày → sản lượng giảm"),
 "DGC": ("Giá phốt pho vàng tăng|Dự án Nghi Sơn chạy", "Trung Quốc tăng cung|Rủi ro pháp lý lãnh đạo"),
 "BMP": ("Giá hạt PVC thấp", "Giá hạt nhựa tăng, cạnh tranh giá"),
 "NTP": ("Giá hạt nhựa thấp, xây dựng tăng", "Giá hạt nhựa tăng"),

@@ -90,7 +90,7 @@ def so(x):
 
 # ---------------------------------------------------------------- BỘ NHỚ ĐỆM
 CACHE = GOC / "cache"
-TTL = {"kqkd": 20 * 3600, "chiso": 20 * 3600, "tin": 20 * 3600, "dongtien": 10 * 3600, "ai": 20 * 3600, "tkquy": 20 * 3600, "vmn": 20 * 3600}
+TTL = {"kqkd": 20 * 3600, "chiso": 20 * 3600, "tin": 20 * 3600, "dongtien": 10 * 3600, "ai": 20 * 3600, "ai2": 20 * 3600, "tkquy": 20 * 3600, "vmn": 20 * 3600}
 SO_PHIEN = 5 * 260 + 20         # ~5 năm giá ngày để tính định giá P/E, P/B
 CHUOI, TKQ = {}, {}             # chuỗi giá & số liệu quý theo mã (dùng cho định giá, RS)
 SO_QUY = 9                      # số quý KQKD hiển thị
@@ -1349,7 +1349,7 @@ Trả về đúng JSON:
 
 
 def ai_ma(m, vm_nhom):
-    c = doc_cache(m["ma"], "ai")
+    c = doc_cache(m["ma"], "ai2")
     if c:
         ap_ai(m, c)
         return
@@ -1379,7 +1379,9 @@ Trả về đúng JSON:
 "cung_co":"1-2 câu: tin mới củng cố hay làm yếu luận điểm hưởng lợi/khó khăn ở trên",
 "nhan_dinh_ctck":"2-3 câu tóm tắt các CTCK đang nhìn doanh nghiệp thế nào (bỏ trống nếu không có báo cáo)",
 "can_chu_y":["2-3 điều cần chú ý ngay từ tin mới: sự kiện sắp tới, mốc giá, rủi ro"],
-"dk_danh_dau":[{{"dk":"chép NGUYÊN VĂN từng điều kiện thuận lợi/khó khăn ở trên","trang_thai":"đang xảy ra|chưa|không rõ"}}]}}"""
+"dk_danh_dau":[{{"dk":"chép NGUYÊN VĂN từng điều kiện thuận lợi/khó khăn ở trên","trang_thai":"đang xảy ra|một phần|chưa|không rõ","ly_do":"dưới 15 chữ, dẫn tin/số liệu làm căn cứ"}}]}}
+QUY TẮC đánh dấu: điều kiện có nhiều ý (ngăn bởi dấu phẩy) thì chỉ ghi "đang xảy ra" khi Ý CHÍNH (ý đầu) đúng; chỉ ý phụ đúng thì ghi "một phần".
+Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") KHÔNG được cùng "đang xảy ra". Không có tin/số liệu làm căn cứ thì ghi "không rõ"."""
     # 1) Gemini tự tìm tin trên Google + phân tích
     if con_tim():
         pr_tim = (f"Dùng Google Search tìm TIN MỚI NHẤT (30 ngày gần đây, hôm nay {dt.date.today():%d/%m/%Y}) về cổ phiếu {m['ma']} – {m['ten']} "
@@ -1391,7 +1393,7 @@ Trả về đúng JSON:
         j, nguon = ai_tim(pr_tim, 3500)
         if j:
             j["_nguon"] = nguon
-            ghi_cache(m["ma"], "ai", j)
+            ghi_cache(m["ma"], "ai2", j)
             ap_ai(m, j)
             return
     # 2) Gemini phân tích tin Python đã quét (không tìm thêm)
@@ -1399,11 +1401,11 @@ Trả về đúng JSON:
         return
     j = ai(pr, 4000) if con_ai() else None
     if j:
-        ghi_cache(m["ma"], "ai", j)
+        ghi_cache(m["ma"], "ai2", j)
         ap_ai(m, j)
         return
     # 3) Hết lượt: dùng bài Gemini gần nhất (≤7 ngày), không có thì giữ nhận xét của Python
-    cu = cache_cu(m["ma"], "ai")
+    cu = cache_cu(m["ma"], "ai2")
     if cu:
         ap_ai(m, cu)
         m["pt"]["nguon_tin"] = "AI Gemini (bản gần nhất)"
