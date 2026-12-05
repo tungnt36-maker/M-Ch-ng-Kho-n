@@ -829,6 +829,47 @@ def muc_do(text):
     return "tích cực" if a > b else "tiêu cực" if b > a else "trung tính"
 
 
+VM_CO = re.compile(r"lãi suất|tỷ giá|NHNN|ngân hàng nhà nước|\bFed\b|CPI|lạm phát|GDP|tăng trưởng kinh tế|tín dụng|thanh khoản|"
+                   r"giải ngân|đầu tư công|ngân sách|thuế|chống bán phá giá|phòng vệ thương mại|xuất khẩu|nhập khẩu|cán cân|FDI|vốn ngoại|"
+                   r"chứng khoán|cổ phiếu|VN-?Index|khối ngoại|nâng hạng|FTSE|MSCI|niêm yết|IPO|trái phiếu|cổ tức|lợi nhuận|doanh thu|"
+                   r"giá (dầu|xăng|vàng|thép|điện|khí|urê|phân bón|cao su|gạo|cà phê|heo|đường|than|quặng)|OPEC|Brent|"
+                   r"nghị định|nghị quyết|luật|quy hoạch|thông tư|Bộ Tài chính|Chính phủ|Thủ tướng|Quốc hội|"
+                   r"bất động sản|khu công nghiệp|dự án|cao tốc|sân bay|cảng|đường sắt|nhà ở xã hội|giá nhà|"
+                   r"doanh nghiệp|tập đoàn|sáp nhập|M&A|thoái vốn|tăng vốn|phát hành", re.I)
+VM_RAC = re.compile(r"thiệt mạng|tử vong|tai nạn|cháy|nổ|đuối nước|bão lũ cuốn|marathon|giải chạy|bóng đá|thể thao|ca sĩ|hoa hậu|showbiz|"
+                    r"kiểm điểm|kỷ luật|bắt giữ|lừa đảo qua mạng|khuyến mãi|hoàn tiền|ưu đãi chủ thẻ|Apple Pay|tặng quà|"
+                    r"gọi vốn thành công|startup|khởi nghiệp|lễ khai mạc|lễ hội|tuyển sinh|thời tiết|du lịch hè|ẩm thực", re.I)
+
+
+def loc_vi_mo_ai(ds):
+    """Gemini duyệt: chỉ giữ tin ảnh hưởng tới thị trường/ngành niêm yết, gắn ngành cho đúng (1 lượt)."""
+    if not (KHOA and con_ai() and ds):
+        return ds
+    nhom = ", ".join(NEN.THU_TU + list(NEN.KHAC)) if hasattr(NEN, "THU_TU") else ""
+    pr = ("Bạn là biên tập viên tin chứng khoán Việt Nam. Dưới đây là danh sách tin (số thứ tự. tiêu đề). "
+          "Chỉ giữ tin có ảnh hưởng thực tế tới thị trường chứng khoán, vĩ mô Việt Nam hoặc một ngành/doanh nghiệp niêm yết. "
+          "Loại tin xã hội, tai nạn, thể thao, sự kiện, khuyến mãi, chuyện nước ngoài không liên quan Việt Nam.\n"
+          f"Nhóm ngành hợp lệ: {nhom}\n"
+          'Trả JSON {"giu":[{"i":số thứ tự,"nganh":["tên nhóm ngành chịu tác động, viết thường"],"muc_do":"tích cực|tiêu cực|trung tính"}]}\n'
+          + "\n".join(f"{i}. {v['tieu_de']}" for i, v in enumerate(ds)))
+    j = ai(pr, 3000)
+    if not j or not isinstance(j.get("giu"), list):
+        return ds
+    out = []
+    for x in j["giu"]:
+        try:
+            v = dict(ds[int(x["i"])])
+        except Exception:
+            continue
+        if isinstance(x.get("nganh"), list) and x["nganh"]:
+            v["nganh"] = [str(n).lower() for n in x["nganh"]][:4]
+        if x.get("muc_do") in ("tích cực", "tiêu cực", "trung tính"):
+            v["muc_do"] = x["muc_do"]
+        out.append(v)
+    log(f"Gemini duyệt tin vĩ mô: giữ {len(out)}/{len(ds)}")
+    return out or ds
+
+
 def lay_vi_mo():
     moc = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=10)
     out, da = [], set()
@@ -853,15 +894,18 @@ def lay_vi_mo():
             BAO.append({"tieu_de": t, "tom_tat": mo[:300], "link": link, "nguon": nguon,
                         "ngay": ngay.strftime("%d/%m/%Y") if ngay else ""})
             nganh, tac = gan_nganh_tin(t + " " + mo)
-            if not nganh:
+            co_ma = any(re.search(rf"(?<![A-Z0-9]){x}(?![A-Z0-9])", t) for x in TAT_CA_MA) if TAT_CA_MA else False
+            if VM_RAC.search(t) or not (VM_CO.search(t) or co_ma):
+                continue                     # tin xã hội, tai nạn, sự kiện… không liên quan chứng khoán
+            if not nganh and not co_ma:
                 continue
             out.append({"tieu_de": t, "tom_tat": mo[:250], "link": link,
                         "ngay": ngay.strftime("%d/%m") if ngay else "", "_ng": ngay.timestamp() if ngay else 0,
                         "nguon": nguon, "nganh": nganh,
                         "tac_dong": "", "muc_do": muc_do(t + " " + mo)})
     out.sort(key=lambda x: -x.pop("_ng"))
-    log(f"Tin các báo: {len(BAO)} tin, {len(out)} tin liên quan ngành")
-    return out[:60]
+    log(f"Tin các báo: {len(BAO)} tin, {len(out)} tin liên quan thị trường")
+    return loc_vi_mo_ai(out[:80])[:60]
 
 
 TONG_HOP = re.compile(r"cổ phiếu (cần|nên|đáng) (quan tâm|chú ý|mua)|cổ phiếu tâm điểm|nhận định thị trường|góc nhìn|khuyến nghị (mua|bán)|"
@@ -1453,14 +1497,14 @@ def main(gioi_han=0):
     d = NEN.tao_du_lieu()
     ds = d["ma"][:gioi_han] if gioi_han else d["ma"]
     log(f"Quét {len(ds)} mã, {SO_LUONG} luồng" + (f", AI Gemini {len(KHOA)} khóa" if KHOA else ", không dùng AI"))
+    global TAT_CA_MA
+    TAT_CA_MA = {m["ma"] for m in d["ma"]}
     vm = lay_vi_mo()
     if len(vm) >= 5:                          # quét được tin mới → bỏ hẳn tin soạn sẵn (đã cũ)
         d["vi_mo"] = vm
         d["tong_quan_vi_mo"] = tom_tat_vi_mo(vm)
     elif vm:
         d["vi_mo"] = vm + d["vi_mo"]
-    global TAT_CA_MA
-    TAT_CA_MA = {m["ma"] for m in d["ma"]}
     bc_ma, bc_nhom, bc_vm = lay_bao_cao_ctck({m["ma"] for m in ds})
     d["ctck_nganh"], d["ctck_vm"] = bc_nhom, bc_vm
     kq = {}
