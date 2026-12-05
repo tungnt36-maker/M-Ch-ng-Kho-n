@@ -489,15 +489,15 @@ function chiTiet(m){
     ${ns.chu_ky?`<div class="why" style="margin-top:8px"><b>Chu kỳ ngành:</b> ${esc(ns.chu_ky)}</div>`:""}</div>
   ${pt.vi_the?`<div class="muc"><h4>🏢 Vị thế & trọng tâm của ${m.ma}</h4><div class="why">${esc(pt.vi_the)}</div></div>`:""}
   <div class="muc"><h4>👍 Điểm hưởng lợi</h4>${li(pt.huong_loi||pt.thuan_loi)}
-    ${(ns.dong_luc||[]).length?gap("Động lực chung của ngành", li(ns.dong_luc)):""}</div>
+    ${(ns.dong_luc||[]).length?gap("Động lực chung của ngành", li(ns.dong_luc), true):""}</div>
   <div class="muc"><h4>👎 Khó khăn</h4>${li(pt.kho_khan_rieng||pt.kho_khan)}
-    ${(ns.rui_ro||[]).length?gap("Rủi ro chung của ngành", li(ns.rui_ro)):""}</div>
+    ${(ns.rui_ro||[]).length?gap("Rủi ro chung của ngành", li(ns.rui_ro), true):""}</div>
   <div class="muc"><h4>🏗️ Dự án / mảng đang ưu tiên</h4>${li(pt.du_an)}</div>
   ${(pt.uu_diem||[]).length||(pt.van_de||[]).length?`<div class="muc"><h4>✅ Ưu điểm · ⚠️ Vấn đề doanh nghiệp</h4>${li(pt.uu_diem)}${(pt.van_de||[]).length?`<ul>${pt.van_de.map(x=>`<li>⚠️ ${esc(x)}</li>`).join("")}</ul>`:""}</div>`:""}
   ${ctckMa(m)}
   ${(m.su_kien||[]).length ? `<div class="muc"><h4>📅 Sự kiện doanh nghiệp</h4><ul>${m.su_kien.map(s=>`<li><b>${esc(s.ngay)}</b> ${esc(s.noi_dung)}</li>`).join("")}</ul></div>` : ""}
   <div class="muc"><h4>📌 Nhà đầu tư cần theo dõi</h4>${li([...(pt.can_chu_y||[]), ...(pt.theo_doi||[]), ...(pt.luu_y||[]).filter(x=>/MA50|đỉnh|Giá/.test(x))])}
-    ${(ns.chi_bao||[]).length?gap("Chỉ báo ngành cần theo dõi", li(ns.chi_bao)):""}</div>
+    ${(ns.chi_bao||[]).length?gap("Chỉ báo ngành cần theo dõi", li(ns.chi_bao), true):""}</div>
   <div class="tsec">📊 Giá & số liệu</div>
   ${g.gia==null ? "" : `<div class="giabar"><b>${fmt(g.gia,2)}</b><span>1 tuần ${pct(g.t1)}</span><span>1 tháng ${pct(g.t4)}</span>${g.gt20_ty!=null?`<span>GTGD ${fmt(g.gt20_ty,0)} tỷ/phiên</span>`:""}</div>`}
   ${dinhGiaHTML(m)}
