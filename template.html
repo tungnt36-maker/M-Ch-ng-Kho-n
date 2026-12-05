@@ -153,7 +153,7 @@ footer{color:var(--mute);font-size:13px}
 <header class="top"><div class="band">
  <h1>Sổ tay mã cổ phiếu</h1>
  <p class="sub" id="moTa"></p>
- <div class="luu"><button class="btn" type="button" id="btnTai">📥 Tải về máy (xem offline)</button><button class="btn" type="button" id="btnMH">📱 Thêm ra màn hình</button><span class="note" id="ttOff"></span></div>
+ <div class="luu"><button class="btn" type="button" id="btnTai" hidden>📥 Lưu để xem offline</button><button class="btn" type="button" id="btnMH">📱 Thêm ra màn hình</button><span class="note" id="ttOff"></span></div>
  <div class="hero">
   <div class="cal" id="cal">
    <div class="rings"><i></i><i></i><i></i><i></i></div>
@@ -636,16 +636,22 @@ veMucLuc(); route();
   const web = location.protocol.startsWith("http");
   const tt = document.getElementById("ttOff");
   if (web && "serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").then(() => { tt.textContent = "✓ Đã lưu để xem khi mất mạng"; }).catch(() => {});
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   if (!navigator.onLine) tt.textContent = "📴 Đang xem bản lưu offline";
-  document.getElementById("btnTai").onclick = () => {
-    const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace(/<script>\s*\/\/ ---------------- lưu offline[\s\S]*?<\/script>/, "");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
-    a.download = "So tay ma co phieu " + new Date().toLocaleDateString("vi-VN").replace(/\//g, "-") + ".html";
-    document.body.appendChild(a); a.click(); a.remove();
-  };
+  // Lưu offline giống Sổ tay mẹo vặt: lưu trang vào bộ nhớ trình duyệt, không tải file
+  const bt = document.getElementById("btnTai"), KHO = "so-tay-ma-v1";
+  const daLuu = () => { bt.textContent = "✅ Đã lưu offline"; bt.disabled = false; tt.textContent = "Mất mạng vẫn mở được – bấm lại để cập nhật bản mới"; };
+  if (web && "serviceWorker" in navigator && window.caches) {
+    bt.hidden = false;
+    caches.open(KHO).then(c => c.match("./index.html")).then(h => { if (h) daLuu(); }).catch(() => {});
+    bt.onclick = () => {
+      bt.disabled = true; tt.textContent = "Đang lưu…";
+      caches.open(KHO).then(c => fetch("./", {cache: "reload"}).then(r => { if (!r.ok) throw 0; return Promise.all([c.put("./", r.clone()), c.put("./index.html", r)]); })
+        .then(() => Promise.all(["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {})))))
+        .then(daLuu).catch(() => { bt.disabled = false; bt.textContent = "📥 Lưu để xem offline"; tt.textContent = "Chưa lưu được, kiểm tra mạng rồi thử lại"; });
+    };
+  }
   let hoi = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); hoi = e; });
   const btnMH = document.getElementById("btnMH");
