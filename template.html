@@ -38,7 +38,7 @@ h2{font-size:clamp(22px,4vw,30px);margin:0 0 4px}
 @keyframes t{0%{transform:none}40%{transform:rotate(-4deg) translateY(-10px);opacity:.3}100%{transform:none;opacity:1}}
 .ask{background:#00000026;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .ask .lb{font-weight:800;font-size:20px}
-.ask .tq{background:#fff;color:#1b1412;border-radius:8px;padding:12px 14px;font-size:18.5px}
+.ask .tq{background:#fff;color:#1b1412;border-radius:8px;padding:12px 14px;font-size:20px}
 .ask ul{margin:0;padding-left:18px;font-size:17.5px;color:#fff}.ask li{margin:4px 0}
 button,input{font:inherit}
 .btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-weight:600;font-size:18.5px}
@@ -165,7 +165,7 @@ details.gap .gnd{padding:6px 0 2px}
 .dk2 .tot{background:#e6f5ec66;border-color:#0b7d4355}.dk2 .tot b{color:#0b7d43}.dk2 .xau{background:#fde8eb66;border-color:#c8102e44}.dk2 .xau b{color:#c8102e}
 .htai{margin-top:10px;background:var(--card);border:1.5px solid var(--gold);border-radius:10px;padding:10px 12px}.htai ul{margin:4px 0;padding-left:18px}.htai li{margin:4px 0}
 .htai .kl{margin-top:6px;font-size:18px}
-.tqh{font-weight:800;color:var(--red);margin:8px 0 2px;font-size:18px}.tqh:first-child{margin-top:0}
+.tqh{font-weight:800;color:var(--red);margin:8px 0 2px;font-size:20.5px}.tqh:first-child{margin-top:0}
 .tqd{margin:0 0 4px;padding-left:18px}.tqd li{margin:4px 0;line-height:1.5}.tq .tqd li{color:#1b1412 !important}.tq .tqh{color:#c8102e}
 details.bc{border-bottom:1px solid var(--line);padding:9px 0}details.bc summary{display:block}details.bc .tag{display:inline-block;width:auto;margin:2px 4px 2px 0}details.bc summary{list-style:none;cursor:pointer}details.bc summary::-webkit-details-marker{display:none}
 .bct{font-size:17.5px;margin-top:3px}details.bc[open] .bct{display:none}details.bc summary::after{content:"Bấm để xem tóm tắt ▾";display:block;font-size:15.5px;color:var(--mute);margin-top:2px}details.bc[open] summary::after{content:"Thu gọn ▴"}
@@ -807,7 +807,7 @@ veMucLuc(); route();
   }
   if (!navigator.onLine) tt.textContent = "📴 Đang xem bản lưu offline";
   // Lưu offline giống Sổ tay mẹo vặt: lưu trang vào bộ nhớ trình duyệt, không tải file
-  const bt = document.getElementById("btnTai"), KHO = "so-tay-ma-v1";
+  const bt = document.getElementById("btnTai"), KHO = "so-tay-ma-v2";
   const daLuu = () => { bt.textContent = "✅ Đã lưu offline"; bt.disabled = false; tt.textContent = "Mất mạng vẫn mở được – bấm lại để cập nhật bản mới"; };
   if (web && "serviceWorker" in navigator && window.caches) {
     bt.hidden = false;
