@@ -143,6 +143,10 @@ footer{color:var(--mute);font-size:13px}
 .hd{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:99}
 .hd>div{background:var(--card);color:var(--ink);border-radius:16px 16px 0 0;padding:18px 20px 26px;max-width:520px;width:100%;font-size:16px;line-height:1.55}
 .kd{background:var(--soft);border:1.5px solid var(--gold);border-radius:12px;padding:12px 14px}.kd h4{margin-top:0}.kd div{font-size:16.5px;line-height:1.6}
+.ych{list-style:none;padding:0;margin:8px 0 4px;display:grid;gap:7px}.ych li{font-size:16px;line-height:1.5;margin:0}
+.ych li>i{font-style:normal;font-weight:800;color:var(--red);margin-right:5px}
+.ketl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15.5px}
+.nnd{margin-top:8px}.nnd summary{cursor:pointer;color:var(--mute);font-size:14px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -471,22 +475,32 @@ function nhinNhanh(m){
   if (ql && ql.gln!=null) T(`📊 LNST ${ql.ky} so cùng kỳ`, ql.gln>=10?"x":ql.gln<0?"d":"v", (ql.gln>0?"+":"")+fmt(ql.gln,0)+"%", `DT ${ql.gdt!=null?(ql.gdt>0?"+":"")+fmt(ql.gdt,0)+"%":"—"} · LN ${fmt(ql.ln)} tỷ`);
   if (kn.r5!=null) T("🌏 Khối ngoại 5 phiên", kn.r5>0?"x":kn.r5<0?"d":"v", kn.r5>0?"Mua ròng":kn.r5<0?"Bán ròng":"Cân bằng", `${kn.r5>0?"+":""}${fmt(kn.r5,1)} tỷ`);
   const tin = (pt.tin_tuc_pt&&pt.tin_tuc_pt.length?pt.tin_tuc_pt:(m.tin_tuc||[]))[0];
-  const dong = (ic, ten, txt) => txt ? `<div><i>${ic} ${ten}:</i>${esc(txt)}</div>` : "";
+  // ---- ý chính: mỗi ý 1 dòng ngắn, đọc là nói được
+  const ngan = (t, n=115) => { t = String(t||"").split(/(?<=[.;])\s/)[0].replace(/[.;]$/,""); return t.length > n ? t.slice(0, n).replace(/\s\S*$/,"") + "…" : t; };
+  const y = (ic, ten, txt) => txt ? `<li><i>${ic} ${ten}</i>${txt}</li>` : "";
+  const nn = n, d0 = nn.dinh_gia, x0 = nn.xu_huong;
+  let tot = 0, xau = 0;
+  if (d0) /Rẻ/.test(d0.muc) ? tot++ : /Đắt/.test(d0.muc) && xau++;
+  if (x0) x0.muc==="Tăng" ? tot++ : x0.muc==="Giảm" && xau++;
+  if (ql && ql.gln!=null) ql.gln>=10 ? tot++ : ql.gln<0 && xau++;
+  if (dt && dt.so_ctck) dt.mua > dt.ban + dt.giu ? tot++ : dt.ban > dt.mua && xau++;
+  if (kn.r5!=null) kn.r5>0 ? tot++ : kn.r5<0 && xau++;
+  const tong = tot + xau, ket = !tong ? "" : tot>=xau+2 ? `<b class="tang">Nghiêng tích cực</b> – ${tot} tín hiệu tốt, ${xau} xấu`
+    : xau>=tot+2 ? `<b class="giam">Nghiêng thận trọng</b> – ${xau} tín hiệu xấu, ${tot} tốt` : `<b>Trung tính</b> – ${tot} tốt, ${xau} xấu`;
+  const tinNong = pt.tom_tat_tin ? esc(ngan(pt.tom_tat_tin, 140))
+    : tin ? `${esc(ngan(tin.tieu_de, 110))}${tin.muc_do?` <span class="pill ${tin.muc_do==="tích cực"?"r":tin.muc_do==="tiêu cực"?"d":"n"}">${esc(tin.muc_do)}</span>`:""}` : "";
   const l = [
-    dong("🎯","Trọng tâm", pt.trong_tam || pt.vi_the),
-    dong("📰","Điểm tin", pt.tom_tat_tin),
-    tin && !pt.tom_tat_tin ? `<div><i>📰 Tin mới:</i>${tin.ngay?`<b>${esc(tin.ngay)}</b> `:""}${esc(tin.tieu_de)}${tin.muc_do?` <span class="pill ${tin.muc_do==="tích cực"?"r":tin.muc_do==="tiêu cực"?"d":"n"}">${esc(tin.muc_do)}</span>`:""}${tin.tac_dong?` → ${esc(tin.tac_dong)}`:""}</div>` : "",
-    dong("👍","Hưởng lợi", ((pt.huong_loi||pt.thuan_loi)||[]).slice(0,2).join(" · ")),
-    dong("👎","Khó khăn", ((pt.kho_khan_rieng||pt.kho_khan)||[]).slice(0,2).join(" · ")),
-    dong("🔄","Chu kỳ ngành", (((D.nganh_sau||{})[m.nhom]||{}).chu_ky||"").split(". ")[0]),
-    dong("🌐","Vĩ mô", pt.chinh_sach),
-    dong("📈","Xu hướng", pt.xu_huong),
-    dong("💳","Nợ vay", pt.no_vay),
-    dong("🏦","CTCK nói", pt.nhan_dinh_ctck),
-    dong("📌","Chú ý", [...(pt.can_chu_y||[]), ...(pt.theo_doi||[])].slice(0,2).join(" · ")),
+    y("💼","Làm gì:", esc(ngan((m.gioi_thieu||"").length >= 45 ? m.gioi_thieu : (pt.kinh_doanh || m.gioi_thieu), 100))),
+    ql && ql.gln!=null ? y("📊","Kết quả:", `LNST ${ql.ky} <b class="${ql.gln<0?'giam':'tang'}">${ql.gln>0?'+':''}${fmt(ql.gln,0)}%</b>${ql.gdt!=null?`, doanh thu ${ql.gdt>0?'+':''}${fmt(ql.gdt,0)}%`:""} so cùng kỳ`) : "",
+    d0||x0 ? y("💎","Định giá – xu hướng:", [d0?`${d0.muc.toLowerCase()} (${d0.loai} ${fmt(d0.cur,1)} so TB ${fmt(d0.tb,1)})`:"", x0?`giá ${x0.muc.toLowerCase()}`:""].filter(Boolean).join(" · ")) : "",
+    y("👍","Câu chuyện:", esc(ngan((pt.huong_loi||pt.thuan_loi||[])[0]))),
+    y("👎","Rủi ro:", esc(ngan((pt.kho_khan_rieng||pt.kho_khan||[])[0]))),
+    y("📰","Tin nóng:", tinNong),
+    dt && dt.so_ctck ? y("🏦","CTCK:", `${dt.mua} mua · ${dt.giu} giữ · ${dt.ban} bán${dt.gia_mt_tb?` · giá mục tiêu ${fmt(dt.gia_mt_tb/1000,1)}${dt.upside_tb!=null?` (${dt.upside_tb>0?'+':''}${fmt(dt.upside_tb,0)}%)`:""}`:""}`) : "",
   ].join("");
   if (!tiles.length && !l) return "";
-  return `<div class="muc nn"><h4>⚡ Nhìn nhanh để nói</h4>${tiles.length?`<div class="nng">${tiles.join("")}</div>`:""}${l?`<div class="nnl">${l}</div>`:""}</div>`;
+  return `<div class="muc nn"><h4>🎯 Ý chính để chém</h4>${ket?`<div class="ketl">📍 Bức tranh chung: ${ket}</div>`:""}
+    ${l?`<ul class="ych">${l}</ul>`:""}${tiles.length?`<details class="nnd"><summary>Xem bảng chấm điểm</summary><div class="nng">${tiles.join("")}</div></details>`:""}</div>`;
 }
 
 // ---------------- tăng trưởng theo quý
