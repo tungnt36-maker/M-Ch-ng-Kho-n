@@ -175,6 +175,9 @@ details.bc{border-bottom:1px solid var(--line);padding:9px 0}details.bc summary{
 .tin .tag{display:inline-block;width:auto}
 .htai .ng{color:var(--mute);font-size:.94em;margin-top:2px}
 .tkt{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.tkt ul{margin:4px 0;padding-left:18px}
+#lenDau{position:fixed;right:16px;bottom:22px;width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:24px;font-weight:800;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;z-index:60;opacity:0;pointer-events:none;transform:translateY(10px);transition:.2s}
+#lenDau.hien{opacity:1;pointer-events:auto;transform:none}
 </style>
 </head>
 <body>
@@ -886,5 +889,10 @@ veMucLuc(); route();
   };
 })();
 </script>
+<button id="lenDau" type="button" aria-label="Lên đầu trang">⬆</button>
+<script>(function(){const b=document.getElementById("lenDau");
+const f=()=>b.classList.toggle("hien",(window.scrollY||document.documentElement.scrollTop)>600);
+addEventListener("scroll",f,{passive:true});f();
+b.addEventListener("click",()=>{try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){window.scrollTo(0,0)}});})();</script>
 </body>
 </html>
