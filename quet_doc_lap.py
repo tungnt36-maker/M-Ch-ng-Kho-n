@@ -1155,6 +1155,7 @@ def ai_ma(m, vm_nhom):
         return                                   # không có tin mới → khỏi tốn lượt AI
     pr = f"""Bạn là chuyên viên phân tích cổ phiếu Việt Nam. Nhiệm vụ: PHÂN TÍCH TIN MỚI của mã {m['ma']} – {m['ten']} (nhóm {m['nhom']}).
 Viết tiếng Việt dễ hiểu, cụ thể, chỉ dùng dữ liệu dưới đây, không bịa số, không khuyến nghị mua bán.
+Kinh doanh chính: {pt.get('kinh_doanh','')}
 Luận điểm cốt lõi đã có (KHÔNG viết lại, chỉ dùng để đối chiếu tin): vị thế: {pt.get('vi_the','')}; hưởng lợi: {pt.get('huong_loi')}; khó khăn: {pt.get('kho_khan_rieng')}
 KQKD gần nhất: {q[-200:] if q else 'chưa có'}
 Máy tự chấm (định giá, xu hướng, nợ vay): {json.dumps(m.get('nhin_nhanh') or {}, ensure_ascii=False)}

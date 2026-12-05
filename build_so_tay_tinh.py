@@ -10,6 +10,8 @@ GOC = Path(__file__).resolve().parent
 sys.path.insert(0, str(GOC / "noi_dung"))
 import nhom_1, nhom_2, nhom_3, nhom_4
 import sau_1, sau_2, sau_3, sau_4, sau_5, sau_6
+import kd_1, kd_2, kd_3
+KD = {**kd_1.KD, **kd_2.KD, **kd_3.KD}
 from nganh_sau import NGANH_SAU
 SAU = {**sau_1.SAU, **sau_2.SAU, **sau_3.SAU, **sau_4.SAU, **sau_5.SAU, **sau_6.SAU}
 from nhom_nganh import xep_nhom, THU_TU
@@ -167,6 +169,8 @@ def tao_du_lieu():
                    "thuan_loi": ctx[0], "kho_khan": ctx[1], "chinh_sach": ctx[2],
                    "tin_tuc_pt": vm[:4], "phan_tich": pt_text, "nguon_pt": "nội dung nền"},
         }
+        if KD.get(ma):
+            m["pt"]["kinh_doanh"] = KD[ma]
         sau = SAU.get(ma)
         if sau:
             vt, hl, kk, da, td = sau

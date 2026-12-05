@@ -142,6 +142,7 @@ footer{color:var(--mute);font-size:13px}
 .luu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.luu .btn{font-size:14px}.luu .note{color:#fff;opacity:.9}
 .hd{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:99}
 .hd>div{background:var(--card);color:var(--ink);border-radius:16px 16px 0 0;padding:18px 20px 26px;max-width:520px;width:100%;font-size:16px;line-height:1.55}
+.kd{background:var(--soft);border:1.5px solid var(--gold);border-radius:12px;padding:12px 14px}.kd h4{margin-top:0}.kd div{font-size:16.5px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -408,6 +409,7 @@ function chiTiet(m){
   <div class="cat">${esc(m.nhom)}${m.san?" · "+esc(m.san):""}</div>
   <h3><span class="mk">${m.ma}</span> · ${esc(m.ten)}</h3>
   <p style="margin:0;color:var(--mute)">${esc(m.gioi_thieu)}</p>
+  ${pt.kinh_doanh?`<div class="muc kd"><h4>💼 Kinh doanh chính – bán gì, cho ai, lời từ đâu</h4><div>${esc(pt.kinh_doanh)}</div></div>`:""}
   ${nhinNhanh(m)}
   <div class="muc chuyen"><h4>⭐ Câu chuyện chính</h4>
     <div class="it"><span>📊 Kết quả kinh doanh</span>${esc(cc.kqkd)}</div>
