@@ -149,6 +149,17 @@ footer{color:var(--mute);font-size:13px}
 .nnd{margin-top:8px}.nnd summary{cursor:pointer;color:var(--mute);font-size:14px;margin-bottom:8px}
 .vm3{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
 .vm3 .vd{font-size:16.5px;margin-bottom:4px}.vm3 .r{font-size:15.5px;line-height:1.55;margin-top:4px}.vm3 .r>i{font-style:normal;font-weight:700;display:block;color:var(--mute);font-size:13.5px}
+.giabar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:2px 0 6px;font-size:15px;color:var(--mute)}.giabar b{font-size:24px;color:var(--ink)}
+details.gap{border-top:1px solid var(--line);padding:8px 0}details.gap summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}details.gap summary::before{content:"▸ ";color:var(--red)}details.gap[open] summary::before{content:"▾ "}
+details.gap .gnd{padding:6px 0 2px}
+.loc .mau{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.loc .mau .btn{font-size:13.5px}
+.tcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin:8px 0}@media(max-width:560px){.tc{font-size:13.5px;padding:6px 8px}}
+.tc{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font-size:15px;cursor:pointer;background:var(--card)}
+.tc.on{border-color:var(--red);background:var(--soft)}.tc input{accent-color:var(--red);width:18px;height:18px}
+.dk{font-size:15px;margin-top:6px}.dk select{font:inherit;padding:3px 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:220px}
+.badge{background:var(--red);color:#fff;border-radius:999px;padding:2px 9px;font-weight:800;font-size:13px;margin-left:6px;white-space:nowrap}
+.ti .dat{display:block;font-size:14px;letter-spacing:1px;margin-top:2px}
+.tsec{margin:22px 0 4px;padding-top:14px;border-top:2px dashed var(--line);font-weight:800;font-size:18px;color:var(--red)}
 </style>
 </head>
 <body>
@@ -240,10 +251,12 @@ veLich();
 $("#tomTat").textContent = D.tong_quan_vi_mo || "Chưa có tóm tắt.";
 $("#tinNhanh").innerHTML = VM.slice(0,4).map(t => `<li>${esc(t.tieu_de)}</li>`).join("");
 $("#xemViMo").onclick = () => di("vimo");
+document.querySelector(".luu").insertAdjacentHTML("beforeend", `<button class="btn" type="button" onclick="di('loc')">🔎 Bộ lọc chọn mã</button>`);
 
 // ---------------- mục lục
 function veMucLuc(){
   let h = `<button class="chip" data-h="tatca">📋 Tất cả mã <i>${D.ma.length}</i></button>
+           <button class="chip" data-h="loc">🔎 Bộ lọc chọn mã</button>
            <button class="chip" data-h="vimo">🌐 Tin vĩ mô tuần <i>${VM.length}</i></button>`;
   if (coTien) h += `<button class="chip" data-h="tien">💰 Dòng tiền tập trung đâu</button>`;
   h += `<div class="tsub">Nhóm ngành</div>`;
@@ -267,11 +280,58 @@ function route(){
   $("#readView").hidden = true; $("#listView").hidden = false; capNhatNoi();
   $("#search").value = "";
   if (h === "vimo") return veViMo();
+  if (h === "loc") { hashDs = "loc"; return veLoc(); }
   if (h === "tien" && coTien) return veTien();
   if (h.startsWith("n=")) { const n = h.slice(2); hashDs = h; return veDanhSach(theoNhom[n]||[], n, false); }
   hashDs = "tatca"; veDanhSach(D.ma, "Tất cả mã", true);
 }
 function datTieuDe(t){ $("#curTitle").textContent = t; $("#tocCur").textContent = t; }
+
+// ---------------- bộ lọc chọn mã
+const TIEU_CHI = [
+  ["re",   "💎 Định giá rẻ",        m => /rẻ/i.test(((m.nhin_nhanh||{}).dinh_gia||{}).muc||"")],
+  ["tang", "📈 Giá xu hướng tăng",  m => ((m.nhin_nhanh||{}).xu_huong||{}).muc === "Tăng"],
+  ["lai",  "📊 Lãi quý tăng ≥15%",  m => { const q = m.kqkd||[], x = q[q.length-1]; return !!x && x.gln!=null && x.gln >= 15; }],
+  ["lai2", "🔁 Lãi tăng 2 quý liền", m => { const q = (m.kqkd||[]).slice(-2); return q.length===2 && q.every(x => x.gln!=null && x.gln > 0); }],
+  ["ctck", "🏦 CTCK đa số khả quan", m => { const d = (m.ctck||{}).dong_thuan; return !!d && d.so_ctck && d.mua > d.ban + d.giu; }],
+  ["kn",   "🌏 Khối ngoại mua ròng", m => ((m.khoi_ngoai||{}).r5||0) > 0],
+  ["td",   "🏢 Tự doanh mua ròng",  m => ((m.tu_doanh||{}).r5||0) > 0],
+  ["rs",   "💪 RS ≥ 70 (khỏe hơn TT)", m => ((m.gia_dl||{}).rs||0) >= 70],
+  ["vol",  "🔥 Có phiên nổ vol (10 phiên)", m => ((m.gia_dl||{}).v10||0) >= 1],
+  ["no",   "💳 Nợ vay thấp/vừa",     m => /Thấp|Vừa|Đặc thù/.test(((m.nhin_nhanh||{}).no_vay||{}).muc||"")],
+  ["tin",  "📰 Tin mới tích cực",    m => (((m.pt||{}).tin_tuc_pt||[])[0]||{}).muc_do === "tích cực"],
+  ["tk",   "💧 Thanh khoản ≥ 20 tỷ/phiên", m => ((m.gia_dl||{}).gt20_ty||0) >= 20],
+];
+const MAU_LOC = {"Rẻ + đang lên": ["re","tang","lai"], "Tăng trưởng mạnh": ["lai","lai2","rs"], "Tiền lớn đang vào": ["kn","td","vol"], "An toàn": ["re","no","ctck","tk"]};
+let LOC = {chon: ["re","tang","lai","ctck"], it: 3, nhom: ""};
+try { const c = JSON.parse(localStorage.getItem("sotayma_loc")||"null"); if (c && c.chon) LOC = c; } catch(e) {}
+function veLoc(){
+  datTieuDe("Bộ lọc chọn mã"); $("#search").hidden = true;
+  const chon = LOC.chon.filter(k => TIEU_CHI.some(t => t[0]===k)), it = Math.min(LOC.it, chon.length || 1);
+  const ds = D.ma.filter(m => !LOC.nhom || m.nhom === LOC.nhom).map(m => {
+    const dat = TIEU_CHI.filter(t => chon.includes(t[0]) && t[2](m));
+    return {m, dat};
+  }).filter(x => x.dat.length >= it).sort((a,b) => b.dat.length - a.dat.length || (((b.m.gia_dl||{}).gt20_ty||0) - ((a.m.gia_dl||{}).gt20_ty||0)));
+  dsHienTai = ds.map(x => x.m.ma); tenDs = "Bộ lọc";
+  const coSo = D.ma.some(m => (m.gia_dl||{}).gia != null);
+  $("#listBody").innerHTML = `<div class="tipc loc">
+    <div class="cat">Chọn tiêu chí – mã đạt nhiều tiêu chí xếp trên</div>
+    <div class="mau">${Object.keys(MAU_LOC).map(k => `<button class="btn" type="button" data-mau="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+    <div class="tcs">${TIEU_CHI.map(t => `<label class="tc${chon.includes(t[0])?" on":""}"><input type="checkbox" data-k="${t[0]}"${chon.includes(t[0])?" checked":""}>${t[1]}</label>`).join("")}</div>
+    <div class="dk">Đạt ít nhất <select id="locIt">${chon.map((_,i) => `<option value="${i+1}"${i+1===it?" selected":""}>${i+1}</option>`).join("") || "<option>1</option>"}</select> / ${chon.length} tiêu chí
+      · Ngành <select id="locNhom"><option value="">Tất cả</option>${NHOM.map(n => `<option${n===LOC.nhom?" selected":""}>${esc(n)}</option>`).join("")}</select></div>
+    ${coSo ? "" : `<p class="note">Chưa có số liệu quét – bộ lọc cần dữ liệu giá, KQKD, định giá.</p>`}
+  </div>
+  <p class="note">${ds.length} mã khớp. Bấm vào mã để xem chi tiết; nút Trước/Sau đi theo danh sách lọc. Đây là công cụ sàng lọc, không phải khuyến nghị.</p>
+  <div class="tlist">${ds.slice(0,120).map((x,i) => dongMa(x.m, i).replace('<span class="ar">', `<span class="badge">${x.dat.length}/${chon.length}</span><span class="ar">`)
+      .replace("</small>", `</small><span class="dat">${x.dat.map(t => t[1].split(" ")[0]).join(" ")}</span>`)).join("")}</div>`;
+  const luu = () => { try { localStorage.setItem("sotayma_loc", JSON.stringify(LOC)); } catch(e) {} veLoc(); };
+  $("#listBody").querySelectorAll(".tcs input").forEach(c => c.onchange = () => {
+    LOC.chon = [...$("#listBody").querySelectorAll(".tcs input:checked")].map(x => x.dataset.k); LOC.it = Math.min(LOC.it, Math.max(1, LOC.chon.length)); luu(); });
+  $("#listBody").querySelectorAll("[data-mau]").forEach(b => b.onclick = () => { LOC.chon = MAU_LOC[b.dataset.mau].slice(); LOC.it = LOC.chon.length; luu(); });
+  $("#locIt").onchange = e => { LOC.it = +e.target.value; luu(); };
+  $("#locNhom").onchange = e => { LOC.nhom = e.target.value; luu(); };
+}
 
 // ---------------- danh sách mã
 function dongMa(m, i){
@@ -410,51 +470,39 @@ function khoiTuDoanh(m){
     ${ngay.length?`<details class="ct"><summary>Chi tiết 10 phiên</summary><table><tr><th>Ngày</th><th>Khối ngoại</th><th>Tự doanh</th></tr>${ngay.map(n=>`<tr><td>${esc(n)}</td><td>${soR(mKN[n])}</td><td>${soR(mTD[n])}</td></tr>`).join("")}</table></details>`:""}</div>`;
 }
 function chiTiet(m){
-  const g = m.gia_dl||{}, cs = m.chi_so||{}, pt = m.pt||{}, cc = m.cau_chuyen||{}, q = m.kqkd||[], ng = m.nganh_mt||{};
+  const g = m.gia_dl||{}, pt = m.pt||{}, q = m.kqkd||[], ng = m.nganh_mt||{}, ns = (D.nganh_sau||{})[m.nhom]||{};
   const li = a => (a||[]).length ? `<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p class='note'>—</p>";
   const tin = (pt.tin_tuc_pt && pt.tin_tuc_pt.length ? pt.tin_tuc_pt : (m.tin_tuc||[]));
+  const gap = (tieu, noi, mo) => `<details class="gap"${mo?" open":""}><summary>${tieu}</summary><div class="gnd">${noi}</div></details>`;
   return `<article class="tipc">
   <div class="cat">${esc(m.nhom)}${m.san?" · "+esc(m.san):""}</div>
   <h3><span class="mk">${m.ma}</span> · ${esc(m.ten)}</h3>
   <p style="margin:0;color:var(--mute)">${esc(m.gioi_thieu)}</p>
-  ${pt.kinh_doanh?`<div class="muc kd"><h4>💼 Kinh doanh chính – bán gì, cho ai, lời từ đâu</h4><div>${esc(pt.kinh_doanh)}</div></div>`:""}
   ${nhinNhanh(m)}
-  <div class="muc chuyen"><h4>⭐ Câu chuyện chính</h4>
-    <div class="it"><span>📊 Kết quả kinh doanh</span>${esc(cc.kqkd)}</div>
-    <div class="it"><span>🏗️ Dự án</span>${esc(cc.du_an)}</div>
-    <div class="it"><span>📜 Chính sách</span>${esc(cc.chinh_sach)}</div>
-    ${cc.dong_tien?`<div class="it"><span>💰 Dòng tiền</span>${esc(cc.dong_tien)}</div>`:""}
-    ${cc.ctck?`<div class="it"><span>🏦 Công ty chứng khoán</span>${esc(cc.ctck)}</div>`:""}
-  </div>
-  ${g.gia==null ? "" : `<div class="muc luoi">
-    <div class="o"><small>Giá (nghìn)</small><b>${fmt(g.gia,2)}</b></div>
-    <div class="o"><small>1 tuần</small><b>${pct(g.t1)}</b></div>
-    <div class="o"><small>1 tháng</small><b>${pct(g.t4)}</b></div>
-    </div>`}
-  ${tangTruong(m)}
+  ${pt.kinh_doanh?`<div class="muc kd"><h4>💼 Kinh doanh chính – bán gì, cho ai, lời từ đâu</h4><div>${esc(pt.kinh_doanh)}</div></div>`:""}
+  <div class="muc"><h4>📰 Tin mới & tác động <span class="note">(${esc(pt.nguon_tin||"tự chấm")})</span></h4>
+    ${pt.tom_tat_tin?`<div class="why" style="margin-bottom:8px">${esc(pt.tom_tat_tin)}</div>`:""}
+    ${pt.cung_co?`<div class="warn" style="margin-bottom:8px">🔎 ${esc(pt.cung_co)}</div>`:""}
+    ${tin.length ? tin.slice(0,6).map(tinVM).join("") + (tin.length>6?gap(`Xem thêm ${tin.length-6} tin`, tin.slice(6).map(tinVM).join("")):"") : "<p class='note'>Chưa có tin riêng về mã trong 30 ngày.</p>"}</div>
+  <div class="muc"><h4>🌐 Vĩ mô & chính sách tác động</h4>${vmBaBuoc(m.nhom) || (pt.chinh_sach?`<div class="warn">${esc(pt.chinh_sach)}</div>`:"") + li(ng.vi_mo)}</div>
+  <div class="muc"><h4>🏭 Ngành làm gì & đang ở đâu trong chu kỳ</h4><div>${esc(ns.lam_gi||ng.lam_gi||"")}</div>
+    ${ns.chu_ky?`<div class="why" style="margin-top:8px"><b>Chu kỳ ngành:</b> ${esc(ns.chu_ky)}</div>`:""}</div>
+  ${pt.vi_the?`<div class="muc"><h4>🏢 Vị thế & trọng tâm của ${m.ma}</h4><div class="why">${esc(pt.vi_the)}</div></div>`:""}
+  <div class="muc"><h4>👍 Điểm hưởng lợi</h4>${li(pt.huong_loi||pt.thuan_loi)}
+    ${(ns.dong_luc||[]).length?gap("Động lực chung của ngành", li(ns.dong_luc)):""}</div>
+  <div class="muc"><h4>👎 Khó khăn</h4>${li(pt.kho_khan_rieng||pt.kho_khan)}
+    ${(ns.rui_ro||[]).length?gap("Rủi ro chung của ngành", li(ns.rui_ro)):""}</div>
+  <div class="muc"><h4>🏗️ Dự án / mảng đang ưu tiên</h4>${li(pt.du_an)}</div>
+  ${(pt.uu_diem||[]).length||(pt.van_de||[]).length?`<div class="muc"><h4>✅ Ưu điểm · ⚠️ Vấn đề doanh nghiệp</h4>${li(pt.uu_diem)}${(pt.van_de||[]).length?`<ul>${pt.van_de.map(x=>`<li>⚠️ ${esc(x)}</li>`).join("")}</ul>`:""}</div>`:""}
+  ${ctckMa(m)}
+  ${(m.su_kien||[]).length ? `<div class="muc"><h4>📅 Sự kiện doanh nghiệp</h4><ul>${m.su_kien.map(s=>`<li><b>${esc(s.ngay)}</b> ${esc(s.noi_dung)}</li>`).join("")}</ul></div>` : ""}
+  <div class="muc"><h4>📌 Nhà đầu tư cần theo dõi</h4>${li([...(pt.can_chu_y||[]), ...(pt.theo_doi||[]), ...(pt.luu_y||[]).filter(x=>/MA50|đỉnh|Giá/.test(x))])}
+    ${(ns.chi_bao||[]).length?gap("Chỉ báo ngành cần theo dõi", li(ns.chi_bao)):""}</div>
+  <div class="tsec">📊 Giá & số liệu</div>
+  ${g.gia==null ? "" : `<div class="giabar"><b>${fmt(g.gia,2)}</b><span>1 tuần ${pct(g.t1)}</span><span>1 tháng ${pct(g.t4)}</span>${g.gt20_ty!=null?`<span>GTGD ${fmt(g.gt20_ty,0)} tỷ/phiên</span>`:""}</div>`}
   ${dinhGiaHTML(m)}
+  ${tangTruong(m)}
   ${khoiTuDoanh(m)}
-  ${(()=>{ const ns = (D.nganh_sau||{})[m.nhom]||{};
-    return `<div class="muc"><h4>🏭 Ngành làm gì & đang ở đâu trong chu kỳ</h4><div>${esc(ns.lam_gi||ng.lam_gi||"")}</div>
-      ${ns.chu_ky?`<div class="why" style="margin-top:8px"><b>Chu kỳ ngành:</b> ${esc(ns.chu_ky)}</div>`:""}
-      ${pt.nganh_hien_tai?`<div class="why" style="margin-top:6px"><b>Ngành hiện nay:</b> ${esc(pt.nganh_hien_tai)}</div>`:""}</div>
-    ${pt.vi_the?`<div class="muc"><h4>🏢 Vị thế & trọng tâm của ${m.ma}</h4><div class="why">${esc(pt.vi_the)}</div></div>`:""}
-    <div class="muc"><h4>👍 Điểm hưởng lợi</h4>${li(pt.huong_loi||pt.thuan_loi)}
-      ${(ns.dong_luc||[]).length?`<details><summary class="note">Động lực chung của ngành</summary>${li(ns.dong_luc)}</details>`:""}</div>
-    <div class="muc"><h4>👎 Khó khăn</h4>${li(pt.kho_khan_rieng||pt.kho_khan)}
-      ${(ns.rui_ro||[]).length?`<details><summary class="note">Rủi ro chung của ngành</summary>${li(ns.rui_ro)}</details>`:""}</div>
-    <div class="muc"><h4>🏗️ Dự án / mảng đang ưu tiên</h4>${li(pt.du_an)}</div>
-    ${(pt.uu_diem||[]).length||(pt.van_de||[]).length?`<div class="muc"><h4>✅ Ưu điểm · ⚠️ Vấn đề doanh nghiệp</h4>${li(pt.uu_diem)}${(pt.van_de||[]).length?`<ul>${pt.van_de.map(x=>`<li>⚠️ ${esc(x)}</li>`).join("")}</ul>`:""}</div>`:""}
-    <div class="muc"><h4>🌐 Vĩ mô & chính sách tác động</h4>${vmBaBuoc(m.nhom) || (pt.chinh_sach?`<div class="warn">${esc(pt.chinh_sach)}</div>`:"") + li(ng.vi_mo)}</div>
-    <div class="muc"><h4>📰 Tin tức mới & tác động <span class="note">(${esc(pt.nguon_tin||"tự chấm")})</span></h4>
-      ${pt.tom_tat_tin?`<div class="why" style="margin-bottom:8px">${esc(pt.tom_tat_tin)}</div>`:""}
-      ${pt.cung_co?`<div class="warn" style="margin-bottom:8px">🔎 ${esc(pt.cung_co)}</div>`:""}
-      ${tin.length ? tin.map(tinVM).join("") : "<p class='note'>Chưa có tin mới trong 30 ngày.</p>"}</div>
-    ${ctckMa(m)}
-    ${(m.su_kien||[]).length ? `<div class="muc"><h4>📅 Sự kiện doanh nghiệp</h4><ul>${m.su_kien.map(s=>`<li><b>${esc(s.ngay)}</b> ${esc(s.noi_dung)}</li>`).join("")}</ul></div>` : ""}
-    <div class="muc"><h4>📌 Nhà đầu tư cần theo dõi</h4>${li([...(pt.can_chu_y||[]), ...(pt.theo_doi||[]), ...(pt.luu_y||[]).filter(x=>/MA50|đỉnh|Giá/.test(x))])}
-      ${(ns.chi_bao||[]).length?`<details><summary class="note">Chỉ báo ngành cần theo dõi</summary>${li(ns.chi_bao)}</details>`:""}</div>
-    <div class="muc"><h4>🧠 Phân tích chung – ý chính</h4>${ptGach(m, ns)}</div>`; })()}
   <div class="muc"><h4>📈 Kết quả kinh doanh 8 quý</h4>
     ${q.length ? bieuDo(q,"dt","Doanh thu") + bieuDo(q,"ln","Lợi nhuận") +
       `<table><tr><th>Quý</th><th>DT</th><th>% cùng kỳ</th><th>LN</th><th>% cùng kỳ</th></tr>${q.slice().reverse().map(x=>`<tr><td>${x.ky}</td><td>${fmt(x.dt)}</td><td>${pct(x.gdt)}</td><td>${fmt(x.ln)}</td><td>${pct(x.gln)}</td></tr>`).join("")}</table>` : "<p class='note'>Chưa có số liệu – bấm biểu tượng “Quet so lieu so tay” trên Desktop để cập nhật.</p>"}</div>
@@ -500,6 +548,8 @@ function nhinNhanh(m){
     y("👍","Câu chuyện:", esc(ngan((pt.huong_loi||pt.thuan_loi||[])[0]))),
     y("👎","Rủi ro:", esc(ngan((pt.kho_khan_rieng||pt.kho_khan||[])[0]))),
     y("📰","Tin nóng:", tinNong),
+    y("🔄","Ngành:", esc(ngan(((D.nganh_sau||{})[m.nhom]||{}).chu_ky, 130))),
+    y("👀","Theo dõi:", esc([...(pt.can_chu_y||[]), ...(pt.theo_doi||[])].slice(0,2).map(t=>ngan(t,60)).join(" · "))),
     dt && dt.so_ctck ? y("🏦","CTCK:", `${dt.mua} mua · ${dt.giu} giữ · ${dt.ban} bán${dt.gia_mt_tb?` · giá mục tiêu ${fmt(dt.gia_mt_tb/1000,1)}${dt.upside_tb!=null?` (${dt.upside_tb>0?'+':''}${fmt(dt.upside_tb,0)}%)`:""}`:""}`) : "",
   ].join("");
   if (!tiles.length && !l) return "";
