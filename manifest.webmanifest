@@ -1,0 +1,15 @@
+{
+  "name": "Sổ tay mã cổ phiếu",
+  "short_name": "Sổ tay mã",
+  "description": "Sổ tay 270 mã cổ phiếu theo ngành – quét số liệu, tin tức mỗi ngày",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf7ef",
+  "theme_color": "#c8102e",
+  "lang": "vi",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

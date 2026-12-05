@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ tay mã cổ phiếu</title>
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sổ tay mã">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Cùng phong cách "Sổ tay mẹo vặt": đỏ lịch #c8102e, vàng thóc #e0a100, nền giấy; Be Vietnam Pro */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#17110f);--card:light-dark(#fff,#241b18);--ink:light-dark(#1b1412,#f4ece6);--mute:light-dark(#6d605a,#b5a69e);--red:#c8102e;--gold:#e0a100;--line:light-dark(#eadfd6,#3a2e29);--up:light-dark(#0b7d43,#3ccf86);--down:light-dark(#c8102e,#ff6b7d);--soft:light-dark(#fdf5e3,#2d241c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,4vw,44px) max(5vw,14px);max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:clamp(22px,4vw,30px);margin:0 0 4px}
+.sub{color:var(--mute);margin:0}
+.top{background:var(--red);color:#fff}.top .sub{color:#ffdbe0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;margin-top:20px;align-items:start}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.cal{background:#fff;color:#1b1412;border-radius:6px;box-shadow:0 14px 0 -6px #ffffff55,0 24px 40px #0004;overflow:hidden;display:flex;flex-direction:column}
+.cal .rings{height:22px;background:#2a1d1a;display:flex;justify-content:space-around;align-items:center}
+.cal .rings i{width:10px;height:10px;border-radius:50%;background:#bbb}
+.cal .head{background:var(--gold);color:#2a1d1a;font-weight:800;padding:8px 16px;display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.cal .big{font-size:clamp(60px,12vw,96px);font-weight:800;color:var(--red);text-align:center;line-height:1;margin:14px 0 2px;letter-spacing:2px}
+.cal .tip{padding:2px 20px 6px;text-align:center;font-size:18px;font-weight:600}
+.cal .det{padding:0 20px 10px;text-align:center;color:#6d605a;font-size:15px}
+.cal .act{display:flex;gap:8px;padding:10px 16px 16px;justify-content:center;flex-wrap:wrap;margin-top:auto}
+.cal.tear{animation:t .45s ease}
+@keyframes t{0%{transform:none}40%{transform:rotate(-4deg) translateY(-10px);opacity:.3}100%{transform:none;opacity:1}}
+.ask{background:#00000026;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ask .lb{font-weight:800;font-size:18px}
+.ask .tq{background:#fff;color:#1b1412;border-radius:8px;padding:12px 14px;font-size:16px}
+.ask ul{margin:0;padding-left:18px;font-size:15px;color:#fff}.ask li{margin:4px 0}
+button,input{font:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-weight:600;font-size:16px}
+.btn.solid{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.ti:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 12px}
+.tochead{display:none}
+.tsub{font-weight:800;font-size:14px;color:var(--red);margin:14px 10px 4px;padding-top:8px;border-top:2px solid var(--red)}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:42px;padding:0 12px;border-radius:8px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-weight:600;text-align:left;font-size:15px}
+.chip:hover{background:var(--bg)}.chip i{font-style:normal;color:var(--mute);font-weight:400;font-size:13px}
+.chip[aria-pressed=true]{background:var(--red);color:#fff}.chip[aria-pressed=true] i{color:#ffdbe0}
+.tocbtn{display:none}.shade{display:none}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}
+ .tocbtn{display:flex;align-items:center;gap:6px;position:sticky;top:8px;z-index:5;width:100%;min-height:50px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;padding:0 16px;margin-bottom:12px;cursor:pointer;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .toc{position:fixed;z-index:20;top:0;left:0;bottom:0;width:min(86vw,340px);max-height:none;border-radius:0 14px 14px 0;transform:translateX(-105%);transition:transform .25s}
+ .toc.open{transform:none}
+ .tochead{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 4px 10px;font-size:18px}
+ .tochead button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+ .shade.open{display:block;position:fixed;inset:0;background:#0006;z-index:15}}
+.search{width:100%;min-height:50px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;margin:12px 0;font-size:17px}
+.note{font-size:13.5px;color:var(--mute);margin:6px 0}
+.tlist{display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.ti{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:58px}
+.ti:hover{background:var(--bg)}.ti:last-child{border-bottom:0}
+.ti .tn{color:var(--mute);min-width:2em;font-size:14px;text-align:right}
+.ti .tt{flex:1;min-width:0}
+.ti b{display:block;font-size:17px;line-height:1.3}.ti b .mk{color:var(--red);font-weight:800;margin-right:6px}
+.ti small{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti .rt{flex:none;text-align:right;font-size:14px;line-height:1.3}
+.ti .ar{flex:none;color:var(--mute);font-size:20px}
+.tgrp{background:var(--bg);color:var(--red);font-weight:800;font-size:14px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.rnav .sp{flex:1}
+.rnav:last-child{margin:14px 0 0}
+#rPos{color:var(--mute);font-size:14px}
+@media(max-width:520px){.rnav .btn{padding:0 12px}#rPos{order:9;width:100%;text-align:center}}
+#rFloat{position:fixed;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:49;display:none;gap:6px;opacity:.9}
+#rFloat button{border:0;border-radius:50%;width:42px;height:42px;padding:0;background:#1c1716;color:#fff;font-weight:700;font-size:19px;box-shadow:0 2px 8px #0004;cursor:pointer}
+#toTop{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:49;border:0;border-radius:999px;padding:10px 14px;background:#1c1716;color:#fff;font-weight:700;box-shadow:0 2px 8px #0004;cursor:pointer;display:none}
+.tipc{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.tipc+.tipc{margin-top:12px}
+.tipc .cat{font-size:13px;color:var(--red);font-weight:700}
+.tipc h3{margin:0;font-size:clamp(24px,4.5vw,30px);line-height:1.2}
+.tipc h3 .mk{color:var(--red)}
+.muc{margin-top:14px}
+.muc h4{margin:0 0 6px;font-size:17px;color:var(--red);font-weight:800}
+.muc ul{margin:0;padding-left:20px}.muc li{margin:4px 0}
+.chuyen{background:var(--soft);border-radius:10px;padding:12px 14px;border-left:4px solid var(--gold)}
+.chuyen .it{margin:6px 0}.chuyen .it span{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.why{background:var(--bg);border-radius:8px;padding:8px 12px}
+.warn{border-left:3px solid var(--red);padding:2px 0 2px 10px}
+.tang{color:var(--up)}.giam{color:var(--down)}
+.luoi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.o{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.o small{display:block;color:var(--mute);font-size:12.5px}.o b{font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 5px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:600;font-size:13.5px}
+tr.mo-ma{cursor:pointer}tr.mo-ma:hover{background:var(--bg)}
+.tin{padding:10px 0;border-top:1px solid var(--line)}.tin:first-of-type{border-top:0}
+.tin a,.tin .tt{color:var(--ink);font-weight:700;text-decoration:none}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--mute);margin:3px 4px 0 0}
+.tag.tc{background:#e6f5ec;border-color:#bfe3cc;color:#0b7d43}.tag.xc{background:#fde8eb;border-color:#f3c0c8;color:#c8102e}
+.tacdong{margin-top:6px;padding:7px 10px;background:var(--soft);border-left:3px solid var(--gold);border-radius:4px;font-size:15px}
+details.ct summary{cursor:pointer;font-weight:600;font-size:15px;padding:8px 0;color:var(--mute)}
+svg text{font-family:inherit}
+footer{color:var(--mute);font-size:13px}
+.kh{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.kh .tl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kh .tl b{color:var(--red);font-size:17px;font-weight:800}.kh .tl span{color:var(--mute);font-size:13px}
+.lgd{display:flex;gap:14px;font-size:13.5px;font-weight:600;margin:6px 0 2px}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chips7{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.chips7 .o b{font-size:17px}.chips7 .o.hl{border-color:var(--gold);background:var(--soft)}
+.seg{display:inline-flex;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--mute);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.dgw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+@media(max-width:640px){.dgw{grid-template-columns:minmax(0,1fr)}}
+.dgc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dgc .nb{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.dgc .nb big{font-size:30px;font-weight:800;line-height:1}.dgc .nb small{color:var(--mute)}
+.bar{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#0b7d43 0%,#e0a100 50%,#c8102e 100%);opacity:.85;margin:22px 4px 20px}
+.bar .tb,.bar .cu{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.bar .tb{width:2px;height:20px;background:var(--ink);opacity:.55}
+.bar .cu{width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
+.bar .lb{position:absolute;top:-19px;font-size:11.5px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.bar .lo,.bar .hi{position:absolute;top:13px;font-size:11.5px;color:var(--mute)}.bar .lo{left:0}.bar .hi{right:0}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px;margin:2px 4px 2px 0}
+.pill.r{background:#e6f5ec;color:#0b7d43}.pill.d{background:#fde8eb;color:#c8102e}.pill.n{background:var(--soft);color:var(--ink)}
+.dgc .dl{font-size:14.5px;margin:3px 0;color:var(--mute)}.dgc .dl b{color:var(--ink)}
+.nn{border:2px solid var(--red);border-radius:14px;padding:14px 16px;background:linear-gradient(180deg,var(--soft),var(--card) 120px)}
+.nn h4{margin:0 0 10px;color:var(--red);font-size:18px}
+.nng{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+@media(max-width:560px){.nng{grid-template-columns:1fr 1fr}.nnt b{font-size:17px}.nnt span{font-size:12.5px}}
+.nnt{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:8px 10px}
+.nnt small{display:block;color:var(--mute);font-size:13px}.nnt b{display:block;font-size:19px;margin:1px 0}.nnt span{font-size:13.5px;color:var(--mute)}
+.nnt.x{border-left-color:#0b7d43}.nnt.x b{color:#0b7d43}.nnt.d{border-left-color:#c8102e}.nnt.d b{color:#c8102e}.nnt.v{border-left-color:#e0a100}.nnt.v b{color:#a87800}
+.nnl{margin-top:10px;display:grid;gap:6px}.nnl div{font-size:15.5px;line-height:1.5}.nnl div>i{font-style:normal;font-weight:800;color:var(--red);margin-right:4px}
+.ttso{font-size:14.5px;margin:6px 0 2px;color:var(--mute)}.ttso i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 4px;vertical-align:0}
+.ttq:hover rect[rx="2.5"]{opacity:1}
+.luu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.luu .btn{font-size:14px}.luu .note{color:#fff;opacity:.9}
+.hd{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:99}
+.hd>div{background:var(--card);color:var(--ink);border-radius:16px 16px 0 0;padding:18px 20px 26px;max-width:520px;width:100%;font-size:16px;line-height:1.55}
+</style>
+</head>
+<body>
+<header class="top"><div class="band">
+ <h1>Sổ tay mã cổ phiếu</h1>
+ <p class="sub" id="moTa"></p>
+ <div class="luu"><button class="btn" type="button" id="btnTai">📥 Tải về máy (xem offline)</button><button class="btn" type="button" id="btnMH">📱 Thêm ra màn hình</button><span class="note" id="ttOff"></span></div>
+ <div class="hero">
+  <div class="cal" id="cal">
+   <div class="rings"><i></i><i></i><i></i><i></i></div>
+   <div class="head"><span>Mã đáng nói hôm nay</span><span id="calCat"></span></div>
+   <div class="big" id="calMa"></div>
+   <div class="tip" id="calTen"></div>
+   <div class="det" id="calDet"></div>
+   <div class="act">
+    <button class="btn" id="tearBtn" type="button" style="color:#1b1412">Xé tờ khác</button>
+    <button class="btn solid" id="calXem" type="button">Xem chi tiết</button>
+   </div>
+  </div>
+  <div class="ask">
+   <div class="lb">🌐 Vĩ mô tuần – tóm tắt để nói</div>
+   <div class="tq" id="tomTat"></div>
+   <ul id="tinNhanh"></ul>
+   <div><button class="btn" type="button" id="xemViMo">Xem tất cả tin vĩ mô</button></div>
+  </div>
+ </div>
+</div></header>
+
+<main class="band layout">
+ <button class="tocbtn" id="tocBtn" type="button">☰ Mục lục · <span id="tocCur">Tất cả</span></button>
+ <div class="shade" id="shade"></div>
+ <aside class="toc" id="toc" aria-label="Mục lục">
+  <div class="tochead"><b>Mục lục</b><button type="button" id="tocClose" aria-label="Đóng">✕</button></div>
+  <nav id="chips"></nav>
+ </aside>
+ <div class="content">
+  <div id="readView" hidden>
+   <div class="rnav"><button class="btn" type="button" id="rBack">← Danh sách</button><span class="sp"></span><span id="rPos"></span><button class="btn" type="button" id="rPrev">‹ Trước</button><button class="btn" type="button" id="rNext">Sau ›</button></div>
+   <div id="reader"></div>
+   <div class="rnav"><button class="btn" type="button" id="rBack2">← Danh sách</button><span class="sp"></span><button class="btn" type="button" id="rPrev2">‹ Trước</button><button class="btn" type="button" id="rNext2">Sau ›</button></div>
+  </div>
+  <div id="listView">
+   <h2 id="curTitle"></h2>
+   <input class="search" id="search" type="search" placeholder="Tìm mã hoặc tên: HPG, ngân hàng, thép…" aria-label="Tìm mã">
+   <div id="listBody"></div>
+  </div>
+  <footer><p>Dữ liệu tổng hợp tự động (Vietcap, CafeF, VNDirect, RSS báo) và nội dung nền tự soạn. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p></footer>
+ </div>
+</main>
+<div id="rFloat"><button type="button" aria-label="Danh sách" onclick="moDanhSach()">☰</button><button type="button" aria-label="Mã trước" onclick="buoc(-1)">‹</button><button type="button" aria-label="Mã sau" onclick="buoc(1)">›</button></div>
+<button id="toTop" type="button" onclick="scrollTo({top:0,behavior:'smooth'})">↑ Đầu trang</button>
+
+<script>
+const D = /*__DU_LIEU__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (v, d=0) => v==null ? "—" : Number(v).toLocaleString("vi-VN",{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct = v => v==null ? "—" : `<span class="${v>=0?'tang':'giam'}">${v>0?'+':''}${fmt(v,1)}%</span>`;
+const soR = v => v==null ? "—" : `<span class="${v>=0?'tang':'giam'}">${v>0?'+':''}${fmt(v,1)}</span>`;
+const lop = m => /tích/.test(m||"") ? "tc" : /tiêu/.test(m||"") ? "xc" : "";
+const MA = Object.fromEntries(D.ma.map(m => [m.ma, m]));
+const VM = D.vi_mo || [];
+const HT = D.hut_tien || null;
+const coTien = !!(HT && Object.values(HT).some(v => v && v.length));
+
+const theoNhom = {};
+D.ma.forEach(m => (theoNhom[m.nhom||m.n2] ||= []).push(m));
+const TT = D.thu_tu || [];
+const NHOM = Object.keys(theoNhom).sort((a,b) => { const ia=TT.indexOf(a), ib=TT.indexOf(b); return (ia<0?999:ia)-(ib<0?999:ib) || a.localeCompare(b); });
+NHOM.forEach(n => theoNhom[n].sort((a,b) => ((b.gia_dl||{}).gt20_ty||0) - ((a.gia_dl||{}).gt20_ty||0)));
+const NG = Object.fromEntries((D.nganh||[]).map(n => [n.nganh, n]));
+
+$("#moTa").textContent = `${D.ma.length} mã chia theo ${NHOM.length} nhóm ngành: doanh nghiệp làm gì, KQKD 8 quý, ưu điểm, khó khăn, vĩ mô, tin tức, dòng tiền, điểm lưu ý. Cập nhật ${D.cap_nhat}.`;
+
+// ---------------- tờ lịch "mã đáng nói"
+const UU_TIEN = [...((HT||{}).vao||[]), ...((HT||{}).kn_mua||[])].map(x => x.ma).filter(m => MA[m]);
+const POOL = UU_TIEN.length ? [...new Set(UU_TIEN)] : D.ma.filter(m => (m.pt.uu_diem||[]).length).map(m => m.ma);
+let calIdx = Math.floor(Date.now()/86400000) % Math.max(POOL.length,1);
+function veLich(){
+  const m = MA[POOL[calIdx % POOL.length]]; if (!m) return;
+  $("#calMa").textContent = m.ma; $("#calCat").textContent = m.nhom;
+  $("#calTen").textContent = m.ten || "";
+  const cc = m.cau_chuyen || {};
+  $("#calDet").textContent = cc.dong_tien || (m.pt.uu_diem||[])[0] || cc.du_an || "";
+}
+$("#tearBtn").onclick = () => { calIdx++; const c=$("#cal"); c.classList.remove("tear"); void c.offsetWidth; c.classList.add("tear"); veLich(); };
+$("#calXem").onclick = () => di("m=" + POOL[calIdx % POOL.length]);
+veLich();
+$("#tomTat").textContent = D.tong_quan_vi_mo || "Chưa có tóm tắt.";
+$("#tinNhanh").innerHTML = VM.slice(0,4).map(t => `<li>${esc(t.tieu_de)}</li>`).join("");
+$("#xemViMo").onclick = () => di("vimo");
+
+// ---------------- mục lục
+function veMucLuc(){
+  let h = `<button class="chip" data-h="tatca">📋 Tất cả mã <i>${D.ma.length}</i></button>
+           <button class="chip" data-h="vimo">🌐 Tin vĩ mô tuần <i>${VM.length}</i></button>`;
+  if (coTien) h += `<button class="chip" data-h="tien">💰 Dòng tiền tập trung đâu</button>`;
+  h += `<div class="tsub">Nhóm ngành</div>`;
+  h += NHOM.map(n => `<button class="chip" data-h="n=${encodeURIComponent(n)}">${esc(n)} <i>${theoNhom[n].length}${NG[n]&&NG[n].thay_doi!=null?` · ${NG[n].thay_doi>0?'+':''}${NG[n].thay_doi}%`:""}</i></button>`).join("");
+  $("#chips").innerHTML = h;
+  $("#chips").onclick = e => { const b = e.target.closest(".chip"); if (b){ dongMucLuc(); di(decodeURIComponent(b.dataset.h)); } };
+}
+const toc=$("#toc"), shade=$("#shade");
+function dongMucLuc(){ toc.classList.remove("open"); shade.classList.remove("open"); }
+$("#tocBtn").onclick = () => { toc.classList.add("open"); shade.classList.add("open"); };
+$("#tocClose").onclick = dongMucLuc; shade.onclick = dongMucLuc;
+
+// ---------------- điều hướng bằng #hash (nút Back của điện thoại dùng được)
+let dsHienTai = [], tenDs = "Tất cả mã", hashDs = "tatca";
+function di(h){ if (decodeURIComponent(location.hash.slice(1)) === h) route(); else location.hash = h; }
+addEventListener("hashchange", route);
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1)) || "tatca";
+  document.querySelectorAll("#chips .chip").forEach(c => { const ch = decodeURIComponent(c.dataset.h); c.setAttribute("aria-pressed", ch === h || (h.startsWith("m=") && ch === hashDs)); });
+  if (h.startsWith("m=")) return moMa(h.slice(2));
+  $("#readView").hidden = true; $("#listView").hidden = false; capNhatNoi();
+  $("#search").value = "";
+  if (h === "vimo") return veViMo();
+  if (h === "tien" && coTien) return veTien();
+  if (h.startsWith("n=")) { const n = h.slice(2); hashDs = h; return veDanhSach(theoNhom[n]||[], n, false); }
+  hashDs = "tatca"; veDanhSach(D.ma, "Tất cả mã", true);
+}
+function datTieuDe(t){ $("#curTitle").textContent = t; $("#tocCur").textContent = t; }
+
+// ---------------- danh sách mã
+function dongMa(m, i){
+  const g = m.gia_dl||{};
+  const phu = g.gia!=null ? `${esc(m.nhom)} · ${fmt(g.gt20_ty,0)} tỷ/phiên` : esc((m.pt.uu_diem||[])[0] || m.gioi_thieu || "");
+  const phai = g.gia!=null ? `<div class="rt"><b style="font-size:16px">${fmt(g.gia,2)}</b>${pct(g.t1)}</div>` : "";
+  return `<button class="ti" type="button" data-ma="${m.ma}"><span class="tn">${i+1}</span><span class="tt"><b><span class="mk">${m.ma}</span>${esc(m.ten)}</b><small>${phu}</small></span>${phai}<span class="ar">›</span></button>`;
+}
+function veDanhSach(ds, ten, theoNhomFlag){
+  dsHienTai = ds.map(m => m.ma); tenDs = ten; datTieuDe(ten);
+  $("#search").hidden = false;
+  let h = "";
+  const ng = NG[ten];
+  if (!theoNhomFlag){
+    const v = (D.vm_nganh||{})[ten], bcn = (D.ctck_nganh||{})[ten]||[], vm = vmNhom(ten);
+    const ds2 = (t, a) => (a||[]).length ? `<div class="it"><span>${t}</span><ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+    const ns = (D.nganh_sau||{})[ten];
+    const ul = a => (a||[]).length ? `<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "";
+    if (ns) h += `<div class="tipc vmn" style="margin-bottom:12px"><div class="cat">🏭 Ngành ${esc(ten)} – cốt lõi</div>
+      <p style="margin:6px 0">${esc(ns.lam_gi)}</p>
+      <div class="why" style="margin:6px 0 10px"><b>🔄 Chu kỳ ngành:</b> ${esc(ns.chu_ky)}</div>
+      <div class="muc chuyen" style="margin:0">
+        <div class="it"><span>👍 Động lực, ai hưởng lợi</span>${ul(ns.dong_luc)}</div>
+        <div class="it"><span>👎 Rủi ro, khó khăn</span>${ul(ns.rui_ro)}</div>
+        <div class="it"><span>📊 Chỉ báo cần theo dõi</span>${ul(ns.chi_bao)}</div>
+        ${ns.dau_nganh && ns.dau_nganh!=="—"?`<div class="it"><span>🏆 Mã tiêu biểu</span>${esc(ns.dau_nganh)}</div>`:""}
+      </div></div>`;
+    if (v) h += `<div class="tipc" style="margin-bottom:12px"><div class="cat">🆕 Cập nhật mới từ báo cáo CTCK & tin báo</div>
+      ${v.tom_tat?`<div class="why" style="margin:6px 0 10px">${esc(v.tom_tat)}</div>`:""}
+      ${v.so_lieu && v.so_lieu!==v.tom_tat?`<p class="note" style="margin:0 0 10px">📊 ${esc(v.so_lieu)}</p>`:""}
+      <div class="muc chuyen" style="margin:0">
+      ${(v.nguon||"").startsWith("AI") ? ds2("👍 Thuận lợi mới", v.thuan_loi) + ds2("👎 Khó khăn mới", v.kho_khan) : ""}
+      ${v.chinh_sach && (v.nguon||"").startsWith("AI")?`<div class="it"><span>📜 Chính sách</span>${esc(v.chinh_sach)}</div>`:""}
+      ${v.tac_dong_ma?`<div class="it"><span>🎯 Mã nổi bật trong nhóm</span>${esc(v.tac_dong_ma)}</div>`:""}</div>
+      <p class="note" style="margin:8px 0 0">Nguồn: ${esc(v.nguon||"")}</p></div>`;
+    if (bcn.length) h += `<div class="tipc" style="margin-bottom:12px"><div class="cat">🏦 Báo cáo ngành của các công ty chứng khoán</div>${bangBC(bcn.slice(0,8))}</div>`;
+    if (vm.length) h += `<div class="tipc" style="margin-bottom:12px"><div class="cat">📰 Tin ngành từ các báo uy tín</div>${vm.slice(0,6).map(tinVM).join("")}</div>`;
+  }
+  if (ng && ng.thay_doi!=null) h += `<p class="note">Dòng tiền nhóm: GTGD 5 phiên ${ng.thay_doi>0?'+':''}${ng.thay_doi}% so với 4 tuần trước · giá TB tuần ${pct(ng.t1)}</p>`;
+  h += `<p class="note">Bấm vào mã để đọc chi tiết.</p><div class="tlist">`;
+  if (theoNhomFlag){ let i=0; dsHienTai=[]; NHOM.forEach(n => { h += `<div class="tgrp">${esc(n)} · ${theoNhom[n].length} mã</div>`; theoNhom[n].forEach(m => { dsHienTai.push(m.ma); h += dongMa(m, i++); }); }); }
+  else h += ds.map(dongMa).join("");
+  $("#listBody").innerHTML = h + `</div>`;
+}
+$("#listBody").addEventListener("click", e => { const b = e.target.closest(".ti, tr.mo-ma"); if (b) di("m=" + b.dataset.ma); });
+$("#search").addEventListener("input", e => {
+  const q = e.target.value.trim().toUpperCase();
+  if (!q) return route();
+  const kq = D.ma.filter(m => m.ma.includes(q) || (m.ten||"").toUpperCase().includes(q) || (m.nhom||"").toUpperCase().includes(q));
+  dsHienTai = kq.map(m => m.ma); tenDs = "Kết quả tìm";
+  $("#listBody").innerHTML = kq.length ? `<p class="note">${kq.length} mã khớp “${esc(e.target.value)}”</p><div class="tlist">${kq.slice(0,80).map(dongMa).join("")}</div>` : `<p class="note">Không thấy mã nào.</p>`;
+});
+
+// ---------------- tin vĩ mô
+function vmNhom(n){ const t = (n||"").toLowerCase(); return VM.filter(v => (v.nganh||[]).some(k => t.includes(k))); }
+function tinVM(t){
+  return `<div class="tin">${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.tieu_de)}</a>`:`<span class="tt">${esc(t.tieu_de)}</span>`}
+    <div class="note">${esc(t.ngay||"")}${t.nguon?" · "+esc(t.nguon):""}</div>
+    <div>${(t.nganh||[]).map(n=>`<span class="tag">${esc(n)}</span>`).join("")}${t.muc_do?`<span class="tag ${lop(t.muc_do)}">${esc(t.muc_do)}</span>`:""}</div>
+    ${t.tac_dong?`<div class="tacdong">👉 ${esc(t.tac_dong)}</div>`:""}</div>`;
+}
+function veViMo(){
+  datTieuDe("Tin vĩ mô tuần"); $("#search").hidden = true; dsHienTai = [];
+  $("#listBody").innerHTML = `<div class="tipc"><div class="cat">Tóm tắt để nói trên live</div><div class="why">${esc(D.tong_quan_vi_mo||"")}</div></div>`
+    + `<div class="tipc">${VM.length ? VM.map(tinVM).join("") : "<p class='note'>Chưa có tin.</p>"}</div>`
+    + ((D.ctck_vm||[]).length ? `<div class="tipc"><div class="cat">🏦 Báo cáo vĩ mô – chiến lược của công ty chứng khoán</div>${bangBC(D.ctck_vm)}</div>` : "");
+}
+
+// ---------------- dòng tiền
+function bangMa(tieu, ds){
+  if (!ds || !ds.length) return "";
+  return `<div class="tipc"><div class="cat">${tieu}</div><table><tr><th>Mã</th><th>Nhóm</th><th>GTGD (tỷ)</th><th>So 4 tuần</th><th>Giá tuần</th></tr>`
+    + ds.map(x=>`<tr class="mo-ma" data-ma="${x.ma}"><td><b style="color:var(--red)">${x.ma}</b></td><td style="text-align:left" class="note">${esc(x.nganh)}</td><td>${fmt(x.gt5_ty)}</td><td>${pct(x.thay_doi)}</td><td>${pct(x.t1)}</td></tr>`).join("") + `</table></div>`;
+}
+function bangRong(tieu, ds){
+  if (!ds || !ds.length) return "";
+  return `<div class="tipc"><div class="cat">${tieu}</div><table><tr><th>Mã</th><th>Nhóm</th><th>5 phiên (tỷ)</th><th>20 phiên (tỷ)</th><th>Giá tuần</th></tr>`
+    + ds.map(x=>`<tr class="mo-ma" data-ma="${x.ma}"><td><b style="color:var(--red)">${x.ma}</b></td><td style="text-align:left" class="note">${esc(x.nganh)}</td><td>${soR(x.r5)}</td><td>${soR(x.r20)}</td><td>${pct(x.t1)}</td></tr>`).join("") + `</table></div>`;
+}
+function veTien(){
+  datTieuDe("Dòng tiền tập trung đâu"); $("#search").hidden = true; dsHienTai = [];
+  const ng = (D.nganh||[]).filter(n => n.thay_doi!=null);
+  let h = ng.length ? `<div class="tipc"><div class="cat">Nhóm ngành hút tiền (GTGD 5 phiên so 4 tuần trước)</div><table><tr><th>#</th><th>Nhóm</th><th>GTGD/phiên (tỷ)</th><th>So 4 tuần</th><th>Giá tuần</th></tr>`
+    + ng.map(n=>`<tr><td>${n.hang}</td><td style="text-align:left">${esc(n.nganh)}</td><td>${fmt(n.gt5_ty)}</td><td>${pct(n.thay_doi)}</td><td>${pct(n.t1)}</td></tr>`).join("") + `</table></div>` : "";
+  h += bangMa("🔥 Mã hút tiền mạnh nhất (giá tăng + thanh khoản tăng)", HT.vao) + bangMa("🧊 Thanh khoản tăng nhưng giá giảm (có thể đang bị xả)", HT.xa)
+     + bangRong("🌍 Khối ngoại MUA ròng mạnh nhất 5 phiên", HT.kn_mua) + bangRong("🌍 Khối ngoại BÁN ròng mạnh nhất 5 phiên", HT.kn_ban)
+     + bangRong("🏦 Tự doanh MUA ròng mạnh nhất 5 phiên", HT.td_mua) + bangRong("🏦 Tự doanh BÁN ròng mạnh nhất 5 phiên", HT.td_ban);
+  $("#listBody").innerHTML = h;
+}
+
+// ---------------- trang đọc 1 mã
+let maDang = null;
+function moMa(ma){
+  const m = MA[ma]; if (!m) return di("tatca");
+  maDang = ma;
+  if (!dsHienTai.includes(ma)) { dsHienTai = (theoNhom[m.nhom]||[]).map(x=>x.ma); tenDs = m.nhom; hashDs = "n=" + m.nhom; }
+  $("#listView").hidden = true; $("#readView").hidden = false;
+  $("#reader").innerHTML = chiTiet(m);
+  const i = dsHienTai.indexOf(ma);
+  $("#rPos").textContent = `${i+1}/${dsHienTai.length} · ${tenDs}`;
+  ["rPrev","rPrev2"].forEach(id => $("#"+id).disabled = i <= 0);
+  ["rNext","rNext2"].forEach(id => $("#"+id).disabled = i >= dsHienTai.length-1);
+  datTieuDe(`${m.ma} · ${m.nhom}`);
+  scrollTo({top: $("main").offsetTop - 6});
+  capNhatNoi();
+}
+function buoc(d){ const i = dsHienTai.indexOf(maDang) + d; if (i>=0 && i<dsHienTai.length) di("m=" + dsHienTai[i]); }
+function moDanhSach(){ di(hashDs || "tatca"); }
+$("#rPrev").onclick = $("#rPrev2").onclick = () => buoc(-1);
+$("#rNext").onclick = $("#rNext2").onclick = () => buoc(1);
+$("#rBack").onclick = $("#rBack2").onclick = moDanhSach;
+$("#reader").addEventListener("click", e => { const b = e.target.closest("tr.mo-ma"); if (b) di("m=" + b.dataset.ma); });
+
+function bieuDo(q, k, ten){
+  const v = q.map(x => x[k] ?? 0), W = 330, H = 120, max = Math.max(...v.map(Math.abs), 1);
+  const coAm = v.some(x => x < 0), goc = coAm ? H/2 : H - 18, cao = coAm ? H/2 - 14 : H - 32, w = W / q.length;
+  const cot = q.map((x,i) => {
+    const val = x[k] ?? 0, h = Math.abs(val)/max*cao, y = val>=0 ? goc-h : goc;
+    const mau = val < 0 ? "#c8102e" : (k==="ln" ? "#0b7d43" : "#e0a100");
+    return `<rect x="${i*w+5}" y="${y}" width="${w-10}" height="${Math.max(h,1)}" rx="3" fill="${mau}" opacity="${i===q.length-1?1:.72}"/>
+      <text x="${i*w+w/2}" y="${val>=0?y-3:y+h+11}" font-size="9" text-anchor="middle" fill="currentColor">${fmt(val)}</text>
+      <text x="${i*w+w/2}" y="${H-3}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".6">${x.ky}</text>`;
+  }).join("");
+  return `<div class="note">${ten} (tỷ đồng)</div><svg viewBox="0 0 ${W} ${H}" width="100%">${cot}<line x1="0" x2="${W}" y1="${goc}" y2="${goc}" stroke="currentColor" opacity=".25"/></svg>`;
+}
+function khoiTuDoanh(m){
+  const kn = m.khoi_ngoai||{}, td = m.tu_doanh||{};
+  if (kn.r5==null && td.r5==null) return "";
+  const dong = (ten,x) => x.r5==null ? "" : `<tr><td>${ten}</td><td>${soR(x.r1)}</td><td>${soR(x.r5)}</td><td>${soR(x.r20)}</td></tr>`;
+  const ngay = (kn.chuoi||td.chuoi||[]).map(c=>c[0]);
+  const mTD = Object.fromEntries((td.chuoi||[]).map(c=>[c[0],c[1]])), mKN = Object.fromEntries((kn.chuoi||[]).map(c=>[c[0],c[1]]));
+  return `<div class="muc"><h4>🌍 Khối ngoại & tự doanh (tỷ đồng, mua ròng)</h4>
+    <table><tr><th>Nhóm</th><th>Phiên gần nhất</th><th>5 phiên</th><th>20 phiên</th></tr>${dong("Khối ngoại",kn)}${dong("Tự doanh",td)}</table>
+    ${ngay.length?`<details class="ct"><summary>Chi tiết 10 phiên</summary><table><tr><th>Ngày</th><th>Khối ngoại</th><th>Tự doanh</th></tr>${ngay.map(n=>`<tr><td>${esc(n)}</td><td>${soR(mKN[n])}</td><td>${soR(mTD[n])}</td></tr>`).join("")}</table></details>`:""}</div>`;
+}
+function chiTiet(m){
+  const g = m.gia_dl||{}, cs = m.chi_so||{}, pt = m.pt||{}, cc = m.cau_chuyen||{}, q = m.kqkd||[], ng = m.nganh_mt||{};
+  const li = a => (a||[]).length ? `<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p class='note'>—</p>";
+  const tin = (pt.tin_tuc_pt && pt.tin_tuc_pt.length ? pt.tin_tuc_pt : (m.tin_tuc||[]));
+  return `<article class="tipc">
+  <div class="cat">${esc(m.nhom)}${m.san?" · "+esc(m.san):""}</div>
+  <h3><span class="mk">${m.ma}</span> · ${esc(m.ten)}</h3>
+  <p style="margin:0;color:var(--mute)">${esc(m.gioi_thieu)}</p>
+  ${nhinNhanh(m)}
+  <div class="muc chuyen"><h4>⭐ Câu chuyện chính</h4>
+    <div class="it"><span>📊 Kết quả kinh doanh</span>${esc(cc.kqkd)}</div>
+    <div class="it"><span>🏗️ Dự án</span>${esc(cc.du_an)}</div>
+    <div class="it"><span>📜 Chính sách</span>${esc(cc.chinh_sach)}</div>
+    ${cc.dong_tien?`<div class="it"><span>💰 Dòng tiền</span>${esc(cc.dong_tien)}</div>`:""}
+    ${cc.ctck?`<div class="it"><span>🏦 Công ty chứng khoán</span>${esc(cc.ctck)}</div>`:""}
+  </div>
+  ${g.gia==null ? "" : `<div class="muc luoi">
+    <div class="o"><small>Giá (nghìn)</small><b>${fmt(g.gia,2)}</b></div>
+    <div class="o"><small>1 tuần</small><b>${pct(g.t1)}</b></div>
+    <div class="o"><small>1 tháng</small><b>${pct(g.t4)}</b></div>
+    </div>`}
+  ${tangTruong(m)}
+  ${dinhGiaHTML(m)}
+  ${khoiTuDoanh(m)}
+  <div class="muc"><h4>📈 Kết quả kinh doanh 8 quý</h4>
+    ${q.length ? bieuDo(q,"dt","Doanh thu") + bieuDo(q,"ln","Lợi nhuận") +
+      `<table><tr><th>Quý</th><th>DT</th><th>% cùng kỳ</th><th>LN</th><th>% cùng kỳ</th></tr>${q.slice().reverse().map(x=>`<tr><td>${x.ky}</td><td>${fmt(x.dt)}</td><td>${pct(x.gdt)}</td><td>${fmt(x.ln)}</td><td>${pct(x.gln)}</td></tr>`).join("")}</table>` : "<p class='note'>Chưa có số liệu – bấm biểu tượng “Quet so lieu so tay” trên Desktop để cập nhật.</p>"}</div>
+  ${(()=>{ const ns = (D.nganh_sau||{})[m.nhom]||{};
+    return `<div class="muc"><h4>🏭 Ngành làm gì & đang ở đâu trong chu kỳ</h4><div>${esc(ns.lam_gi||ng.lam_gi||"")}</div>
+      ${ns.chu_ky?`<div class="why" style="margin-top:8px"><b>Chu kỳ ngành:</b> ${esc(ns.chu_ky)}</div>`:""}
+      ${pt.nganh_hien_tai?`<div class="why" style="margin-top:6px"><b>Ngành hiện nay:</b> ${esc(pt.nganh_hien_tai)}</div>`:""}</div>
+    ${pt.vi_the?`<div class="muc"><h4>🏢 Vị thế & trọng tâm của ${m.ma}</h4><div class="why">${esc(pt.vi_the)}</div></div>`:""}
+    <div class="muc"><h4>👍 Điểm hưởng lợi</h4>${li(pt.huong_loi||pt.thuan_loi)}
+      ${(ns.dong_luc||[]).length?`<details><summary class="note">Động lực chung của ngành</summary>${li(ns.dong_luc)}</details>`:""}</div>
+    <div class="muc"><h4>👎 Khó khăn</h4>${li(pt.kho_khan_rieng||pt.kho_khan)}
+      ${(ns.rui_ro||[]).length?`<details><summary class="note">Rủi ro chung của ngành</summary>${li(ns.rui_ro)}</details>`:""}</div>
+    <div class="muc"><h4>🏗️ Dự án / mảng đang ưu tiên</h4>${li(pt.du_an)}</div>
+    ${(pt.uu_diem||[]).length||(pt.van_de||[]).length?`<div class="muc"><h4>✅ Ưu điểm · ⚠️ Vấn đề doanh nghiệp</h4>${li(pt.uu_diem)}${(pt.van_de||[]).length?`<ul>${pt.van_de.map(x=>`<li>⚠️ ${esc(x)}</li>`).join("")}</ul>`:""}</div>`:""}
+    <div class="muc"><h4>🌐 Vĩ mô & chính sách tác động</h4>${pt.chinh_sach?`<div class="warn" style="margin-bottom:6px">${esc(pt.chinh_sach)}</div>`:""}${li(ng.vi_mo)}</div>
+    <div class="muc"><h4>📰 Tin tức mới & tác động <span class="note">(${esc(pt.nguon_tin||"tự chấm")})</span></h4>
+      ${pt.tom_tat_tin?`<div class="why" style="margin-bottom:8px">${esc(pt.tom_tat_tin)}</div>`:""}
+      ${pt.cung_co?`<div class="warn" style="margin-bottom:8px">🔎 ${esc(pt.cung_co)}</div>`:""}
+      ${tin.length ? tin.map(tinVM).join("") : "<p class='note'>Chưa có tin mới trong 30 ngày.</p>"}</div>
+    ${ctckMa(m)}
+    ${(m.su_kien||[]).length ? `<div class="muc"><h4>📅 Sự kiện doanh nghiệp</h4><ul>${m.su_kien.map(s=>`<li><b>${esc(s.ngay)}</b> ${esc(s.noi_dung)}</li>`).join("")}</ul></div>` : ""}
+    <div class="muc"><h4>📌 Nhà đầu tư cần theo dõi</h4>${li([...(pt.can_chu_y||[]), ...(pt.theo_doi||[]), ...(pt.luu_y||[]).filter(x=>/MA50|đỉnh|Giá/.test(x))])}
+      ${(ns.chi_bao||[]).length?`<details><summary class="note">Chỉ báo ngành cần theo dõi</summary>${li(ns.chi_bao)}</details>`:""}</div>
+    <div class="muc"><h4>🧠 Phân tích chung</h4><div class="why">${esc(pt.phan_tich)}</div></div>`; })()}
+  </article>`;
+}
+
+// ---------------- nhìn nhanh (gom các ý chính lên đầu)
+function nhinNhanh(m){
+  const n = m.nhin_nhanh||{}, pt = m.pt||{}, g = m.gia_dl||{}, q = m.kqkd||[], kn = m.khoi_ngoai||{};
+  const dt = (m.ctck||{}).dong_thuan, tiles = [];
+  const T = (ten, cls, chu, phu) => tiles.push(`<div class="nnt ${cls}"><small>${ten}</small><b>${esc(chu)}</b><span>${phu}</span></div>`);
+  if (n.dinh_gia){ const d = n.dinh_gia;
+    T("💎 Định giá", /Rẻ/.test(d.muc)?"x":/Đắt/.test(d.muc)?"d":"v", d.muc, `${d.loai} ${fmt(d.cur,2)} · TB 3 năm ${fmt(d.tb,2)} (${d.lech>0?"+":""}${fmt(d.lech,0)}%)`); }
+  if (n.xu_huong){ const x = n.xu_huong;
+    T("📈 Xu hướng giá", x.muc==="Tăng"?"x":x.muc==="Giảm"?"d":"v", x.muc, `${x.tren_ma50?"Trên":"Dưới"} MA50${x.rs!=null?" · RS "+x.rs:""}${x.cach_dinh!=null?" · cách đỉnh "+fmt(x.cach_dinh,0)+"%":""}`); }
+  if (dt && dt.so_ctck){ const tot = dt.mua > dt.ban + dt.giu;
+    T("🏦 Công ty CK", tot?"x":dt.ban>dt.mua?"d":"v", tot?"Đa số khả quan":dt.ban>dt.mua?"Thận trọng":"Trung lập",
+      `${dt.mua} mua · ${dt.giu} giữ · ${dt.ban} bán${dt.gia_mt_tb?` · MT ${fmt(dt.gia_mt_tb/1000,1)}${dt.upside_tb!=null?` (${dt.upside_tb>0?"+":""}${fmt(dt.upside_tb,0)}%)`:""}`:""}`); }
+  if (n.no_vay){ const v = n.no_vay;
+    T("💳 Nợ vay", v.muc==="Thấp"?"x":/Cao/.test(v.muc)?"d":"v", v.muc, esc(v.txt).slice(0,70)); }
+  const ql = q[q.length-1];
+  if (ql && ql.gln!=null) T(`📊 LNST ${ql.ky} so cùng kỳ`, ql.gln>=10?"x":ql.gln<0?"d":"v", (ql.gln>0?"+":"")+fmt(ql.gln,0)+"%", `DT ${ql.gdt!=null?(ql.gdt>0?"+":"")+fmt(ql.gdt,0)+"%":"—"} · LN ${fmt(ql.ln)} tỷ`);
+  if (kn.r5!=null) T("🌏 Khối ngoại 5 phiên", kn.r5>0?"x":kn.r5<0?"d":"v", kn.r5>0?"Mua ròng":kn.r5<0?"Bán ròng":"Cân bằng", `${kn.r5>0?"+":""}${fmt(kn.r5,1)} tỷ`);
+  const tin = (pt.tin_tuc_pt&&pt.tin_tuc_pt.length?pt.tin_tuc_pt:(m.tin_tuc||[]))[0];
+  const dong = (ic, ten, txt) => txt ? `<div><i>${ic} ${ten}:</i>${esc(txt)}</div>` : "";
+  const l = [
+    dong("🎯","Trọng tâm", pt.trong_tam || pt.vi_the),
+    dong("📰","Điểm tin", pt.tom_tat_tin),
+    tin && !pt.tom_tat_tin ? `<div><i>📰 Tin mới:</i>${tin.ngay?`<b>${esc(tin.ngay)}</b> `:""}${esc(tin.tieu_de)}${tin.muc_do?` <span class="pill ${tin.muc_do==="tích cực"?"r":tin.muc_do==="tiêu cực"?"d":"n"}">${esc(tin.muc_do)}</span>`:""}${tin.tac_dong?` → ${esc(tin.tac_dong)}`:""}</div>` : "",
+    dong("👍","Hưởng lợi", ((pt.huong_loi||pt.thuan_loi)||[]).slice(0,2).join(" · ")),
+    dong("👎","Khó khăn", ((pt.kho_khan_rieng||pt.kho_khan)||[]).slice(0,2).join(" · ")),
+    dong("🔄","Chu kỳ ngành", (((D.nganh_sau||{})[m.nhom]||{}).chu_ky||"").split(". ")[0]),
+    dong("🌐","Vĩ mô", pt.chinh_sach),
+    dong("📈","Xu hướng", pt.xu_huong),
+    dong("💳","Nợ vay", pt.no_vay),
+    dong("🏦","CTCK nói", pt.nhan_dinh_ctck),
+    dong("📌","Chú ý", [...(pt.can_chu_y||[]), ...(pt.theo_doi||[])].slice(0,2).join(" · ")),
+  ].join("");
+  if (!tiles.length && !l) return "";
+  return `<div class="muc nn"><h4>⚡ Nhìn nhanh để nói</h4>${tiles.length?`<div class="nng">${tiles.join("")}</div>`:""}${l?`<div class="nnl">${l}</div>`:""}</div>`;
+}
+
+// ---------------- tăng trưởng theo quý
+function tangTruong(m){
+  const q = (m.kqkd||[]).filter(x => x.gdt!=null || x.gln!=null).slice(-8);
+  if (q.length < 2) return "";
+  const g = m.gia_dl||{}, cs = m.chi_so||{}, dg = m.dinh_gia||{};
+  const DT = "#d99a00", LN = "#0b7d43", AM = "#c8102e";
+  const hep = window.innerWidth < 640, W = hep ? 330 : 640, H = hep ? 210 : 230, PL = 36, PR = 6, PT = 12, PB = 28, n = q.length, gw = (W-PL-PR)/n, bw = Math.min(hep ? 12 : 22, gw*0.3);
+  const CAP = 150, cl = v => Math.max(-CAP, Math.min(CAP, v));
+  const all = q.flatMap(x => [x.gdt, x.gln]).filter(v => v!=null).map(cl);
+  const raw = Math.max(...all, 0) - Math.min(...all, 0) || 10;
+  const step = [5,10,20,25,50,100].find(s => raw/s <= 5) || 100;
+  const mx = Math.ceil(Math.max(...all, 0)/step)*step || step, mn = Math.floor(Math.min(...all, 0)/step)*step;
+  const y = v => PT + (mx - cl(v)) / (mx - mn) * (H-PT-PB);
+  let luoi = "";
+  for (let v = mn; v <= mx + 1e-9; v += step)
+    luoi += `<line x1="${PL}" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity="${v===0?.45:.1}" ${v===0?'':'stroke-dasharray="2 3"'}/>
+      <text x="${PL-5}" y="${y(v)+3.5}" font-size="10.5" text-anchor="end" fill="currentColor" opacity=".55">${v}%</text>`;
+  const cot = (v, x0, mau, moi) => { if (v==null) return ""; const y0 = y(0), y1 = y(v), h = Math.max(Math.abs(y1-y0), 1.5);
+    return `<rect x="${x0}" y="${Math.min(y0,y1)}" width="${bw}" height="${h}" rx="2.5" fill="${v<0?AM:mau}" opacity="${moi?1:.55}"/>${Math.abs(v)>CAP?`<text x="${x0+bw/2}" y="${v>0?y1-3:y1+10}" font-size="9" text-anchor="middle" fill="${mau}">${v>0?'▲':'▼'}</text>`:""}`; };
+  const nhom = q.map((x,i) => { const cx = PL + gw*i + gw/2, moi = i===n-1;
+    return `<g class="ttq" data-i="${i}" style="cursor:pointer">
+      ${moi?`<rect x="${PL+gw*i+2}" y="${PT}" width="${gw-4}" height="${H-PT-PB}" rx="6" fill="var(--soft)"/>`:""}
+      <rect x="${PL+gw*i}" y="${PT}" width="${gw}" height="${H-PT}" fill="transparent"/>
+      ${cot(x.gdt, cx-bw-1, DT, moi)}${cot(x.gln, cx+1, LN, moi)}
+      <text x="${cx}" y="${H-9}" font-size="${hep?10:11.5}" font-weight="${moi?800:500}" text-anchor="middle" fill="currentColor" opacity="${moi?.9:.55}">${x.ky}</text></g>`; }).join("");
+  const sv = v => v==null ? "—" : `<b style="color:${v<0?AM:'inherit'}">${v>0?'+':''}${fmt(v, Math.abs(v)<10?1:0)}%</b>`;
+  const dongSo = x => `<b>${x.ky}</b> · <i style="background:${DT}"></i>Doanh thu ${sv(x.gdt)} · <i style="background:${LN}"></i>LNST ${sv(x.gln)}`;
+  window.__TTQ = window.__TTQ || {}; window.__TTQ[m.ma] = q.map(dongSo);
+  const o = v => v==null ? "—" : `<span class="${v<0?'giam':'tang'}">${v>0?'+':''}${fmt(v, Math.abs(v)<10?1:0)}</span>`;
+  const tile = (ten, val, hl) => `<div class="o${hl?' hl':''}"><small>${ten}</small><b>${val}</b></div>`;
+  const pe = dg.pe ?? cs.pe, pb = dg.pb ?? cs.pb;
+  return `<div class="muc kh">
+    <div class="tl"><b>📈 Tăng trưởng theo quý (% so cùng kỳ)</b><span>mới nhất ${q[q.length-1].ky}</span></div>
+    <div class="ttso" data-ma="${m.ma}">${dongSo(q[n-1])}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" data-ma="${m.ma}">${luoi}${nhom}</svg>
+    <div style="overflow-x:auto"><table style="font-size:14px;min-width:420px"><tr><th></th>${q.map(x=>`<th>${x.ky}</th>`).join("")}</tr>
+      <tr><td><b>LNST</b></td>${q.map(x=>`<td>${o(x.gln)}</td>`).join("")}</tr>
+      <tr><td><b>D.Thu</b></td>${q.map(x=>`<td>${o(x.gdt)}</td>`).join("")}</tr></table></div>
+    <div class="chips7">
+      ${tile("Nợ/VCSH", cs.no_von!=null ? fmt(cs.no_von,2)+"<small style='display:inline'> lần</small>" : "—")}
+      ${tile("ROE", cs.roe!=null ? `<span class="${cs.roe>=15?'tang':''}">${fmt(cs.roe,1)}%</span>` : "—", cs.roe>=15)}
+      ${tile("P/E", fmt(pe,1))}
+      ${tile("P/B", fmt(pb,2))}
+      ${tile("RS (1–99)", g.rs!=null ? `<span class="${g.rs>=80?'tang':''}">${g.rs}</span>` : "—", g.rs>=80)}
+      ${tile("V10", g.v10 ?? "—", (g.v10||0)>=2)}
+      ${tile("V20", g.v20 ?? "—", (g.v20||0)>=3)}
+    </div>
+    <p class="note">RS: sức mạnh giá so với các mã trong sổ tay (≥80 là mạnh). V10/V20: số phiên nổ vol (≥2 lần TB20) trong 10/20 phiên.</p></div>`;
+}
+
+// ---------------- định giá P/E, P/B
+function dinhGiaHTML(m){
+  const dg = m.dinh_gia; if (!dg || (!dg.pb && !dg.pe)) return "";
+  return `<div class="muc kh" data-ma="${m.ma}">
+    <div class="tl"><b>💎 Định giá P/E – P/B</b>
+      <div class="seg" role="group">${["1","3","5"].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n==="1"}">${n} năm</button>`).join("")}</div></div>
+    <div class="note" style="font-size:14.5px">Giá <b>${fmt(dg.gia/1000,2)}</b> · EPS <b>${fmt(dg.eps)}</b> · BVPS <b>${fmt(dg.bvps)}</b> · BCTC ${esc(dg.quy)} · dữ liệu từ ${dg.tu_nam}</div>
+    <div class="dgw">${["pb","pe"].filter(l=>dg[l]).map(l=>`<div class="dgc" data-loai="${l}">${noiDungDG(m,l,"1")}</div>`).join("")}</div></div>`;
+}
+function noiDungDG(m, loai, n){
+  const dg = m.dinh_gia, tk = (dg[loai+"_tk"]||{})[n], cur = dg[loai], co = loai==="pe" ? dg.eps : dg.bvps, gia = dg.gia/1000;
+  const ten = loai==="pe" ? "P/E" : "P/B";
+  if (!tk || !cur || !co) return `<b>${ten}</b><p class="note">Chưa đủ dữ liệu ${n} năm.</p>`;
+  const quyGia = v => v * co / 1000, lech = (cur/tk.tb - 1) * 100;
+  const vt = x => Math.max(0, Math.min(100, (x - tk.thap) / ((tk.cao - tk.thap) || 1) * 100));
+  const day = nn => { const t = (dg[loai+"_tk"]||{})[nn]; if (!t) return "";
+    const pc = (cur/t.thap - 1) * 100;
+    return pc < 0.5 ? `<div class="dl">🟢 <b>Đang ở đáy ${nn} năm</b> (${ten} ${fmt(t.thap,2)})</div>`
+      : `<div class="dl">Cao hơn đáy ${nn} năm <b>${fmt(pc,1)}%</b> · giá đáy <b>${fmt(quyGia(t.thap),2)}</b></div>`; };
+  const c = dg.chuoi||{}, L = (c[loai]||[]), so = Math.min(L.length, +n*52);
+  const v = L.slice(-so), ng = (c.ngay||[]).slice(-so), vv = v.filter(x=>x!=null);
+  let svg = "";
+  if (vv.length > 3){
+    const W=320,H=120; let mx=Math.max(...vv, tk.tb+tk.sd), mn=Math.min(...vv, tk.tb-tk.sd); const r=(mx-mn)||1; mx+=r*.06; mn-=r*.06;
+    const X = i => 4 + i*(W-8)/Math.max(v.length-1,1), Y = x => 6 + (mx-x)/(mx-mn)*(H-22);
+    const pts = v.map((x,i)=> x==null?null:`${X(i)},${Y(x)}`).filter(Boolean);
+    const vung = `${X(0)},${Y(mn)} ${pts.join(" ")} ${X(v.length-1)},${Y(mn)}`;
+    svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="margin-top:4px">
+      <rect x="4" width="${W-8}" y="${Y(tk.tb+tk.sd)}" height="${Y(tk.tb-tk.sd)-Y(tk.tb+tk.sd)}" fill="#e0a100" opacity=".13" rx="4"/>
+      <polygon points="${vung}" fill="#c8102e" opacity=".06"/>
+      <line x1="4" x2="${W-4}" y1="${Y(tk.tb)}" y2="${Y(tk.tb)}" stroke="#e0a100" stroke-dasharray="5 4"/>
+      <polyline fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" points="${pts.join(" ")}"/>
+      <circle cx="${X(v.length-1)}" cy="${Y(cur)}" r="4.5" fill="#c8102e" stroke="var(--card)" stroke-width="2"/>
+      <text x="4" y="${H-3}" font-size="9" fill="currentColor" opacity=".55">${esc(ng[0]||"")}</text><text x="${W-4}" y="${H-3}" font-size="9" text-anchor="end" fill="currentColor" opacity=".55">${esc(ng[ng.length-1]||"")}</text></svg>
+      <div class="note" style="margin:0">Vùng vàng: trung bình ± 1 độ lệch chuẩn ${n} năm.</div>`;
+  }
+  return `<div class="nb"><b style="color:var(--red)">${ten}</b><big>${fmt(cur,2)}</big><small>lần · TB ${n} năm ${fmt(tk.tb,2)}</small></div>
+    <div class="bar"><span class="lb" style="left:${vt(tk.tb)}%">TB</span><span class="tb" style="left:${vt(tk.tb)}%"></span><span class="cu" style="left:${vt(cur)}%"></span>
+      <span class="lo">${fmt(tk.thap,2)}</span><span class="hi">${fmt(tk.cao,2)}</span></div>
+    <div><span class="pill ${lech<0?'r':'d'}">${lech<0?"Rẻ":"Đắt"} hơn TB ${fmt(Math.abs(lech),1)}%</span><span class="pill n">Giá theo TB: ${fmt(quyGia(tk.tb),2)}</span></div>
+    ${day("1")}${day("5")}${svg}`;
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest(".ttq");
+  if (g){ const sv = g.closest("svg"), box = sv.parentNode.querySelector(".ttso"); box.innerHTML = window.__TTQ[sv.dataset.ma][+g.dataset.i];
+    sv.querySelectorAll(".ttq").forEach(t => t.querySelectorAll('rect[rx="2.5"]').forEach(r => r.setAttribute("opacity", t===g?1:.55))); return; }
+  const b = e.target.closest(".seg button"); if (!b) return;
+  const box = b.closest(".kh"), m = MA[box.dataset.ma];
+  box.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x===b));
+  box.querySelectorAll(".dgc").forEach(c => c.innerHTML = noiDungDG(m, c.dataset.loai, b.dataset.n));
+});
+
+// ---------------- nhận định công ty chứng khoán
+const KN_LOP = l => l==="mua" ? "tc" : l==="bán" ? "xc" : "";
+function bangBC(ds){
+  return `<div>` + ds.map(b => `<div class="tin"><div><b>${esc(b.ctck)}</b> <span class="note">· ${esc(b.ngay)}</span>
+      ${b.kn?` <span class="tag ${KN_LOP(b.loai)}">${esc(b.kn)}</span>`:""}${b.gia_mt?` <span class="tag">Giá MT ${fmt(b.gia_mt)}</span>`:""}${b.upside!=null?` <span class="tag ${b.upside>=0?'tc':'xc'}">${b.upside>0?'+':''}${fmt(b.upside,1)}%</span>`:""}</div>
+      <div style="font-size:15px;margin-top:3px">${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener" style="color:inherit;font-weight:400">${esc(b.tieu_de)}</a>`:esc(b.tieu_de)}</div></div>`).join("") + `</div>`;
+}
+function ctckMa(m){
+  const c = m.ctck; if (!c || !(c.ds||[]).length) return "";
+  const d = c.dong_thuan || {}, pt = m.pt || {};
+  let top = d.so_ctck ? `<div class="why"><b>Đồng thuận ${d.so_ctck} CTCK (6 tháng):</b> <span class="tag tc">${d.mua} mua/khả quan</span><span class="tag">${d.giu} giữ</span><span class="tag xc">${d.ban} bán</span>${d.so_ctck-d.mua-d.giu-d.ban>0?`<span class="tag">${d.so_ctck-d.mua-d.giu-d.ban} không xếp hạng</span>`:""}${d.gia_mt_tb?` · giá mục tiêu TB <b>${fmt(d.gia_mt_tb)}</b>`:""}${d.upside_tb!=null?` (upside ${pct(d.upside_tb)})`:""}</div>` : "";
+  if (pt.nhan_dinh_ctck) top += `<div style="margin:6px 0">${esc(pt.nhan_dinh_ctck)}</div>`;
+  return `<div class="muc"><h4>🏦 Nhận định công ty chứng khoán</h4>${top}${bangBC(c.ds)}</div>`;
+}
+
+// ---------------- nút nổi
+function capNhatNoi(){
+  const doc = !$("#readView").hidden, quaDau = scrollY > $("main").offsetTop;
+  $("#rFloat").style.display = (doc && quaDau) ? "flex" : "none";
+  $("#toTop").style.display = quaDau ? "" : "none";
+}
+addEventListener("scroll", capNhatNoi, {passive:true});
+
+veMucLuc(); route();
+</script>
+<script>
+// ---------------- lưu offline + thêm ra màn hình chính
+(function(){
+  const web = location.protocol.startsWith("http");
+  const tt = document.getElementById("ttOff");
+  if (web && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").then(() => { tt.textContent = "✓ Đã lưu để xem khi mất mạng"; }).catch(() => {});
+  }
+  if (!navigator.onLine) tt.textContent = "📴 Đang xem bản lưu offline";
+  document.getElementById("btnTai").onclick = () => {
+    const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace(/<script>\s*\/\/ ---------------- lưu offline[\s\S]*?<\/script>/, "");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+    a.download = "So tay ma co phieu " + new Date().toLocaleDateString("vi-VN").replace(/\//g, "-") + ".html";
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  let hoi = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); hoi = e; });
+  const btnMH = document.getElementById("btnMH");
+  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) btnMH.hidden = true;
+  btnMH.onclick = () => {
+    if (hoi) { hoi.prompt(); hoi = null; return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const d = document.createElement("div"); d.className = "hd";
+    d.innerHTML = `<div><b style="font-size:18px">📱 Thêm sổ tay ra màn hình chính</b><br>` + (ios
+      ? `1. Mở trang này bằng <b>Safari</b>.<br>2. Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑) ở thanh dưới.<br>3. Kéo xuống chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.`
+      : `1. Bấm nút <b>⋮</b> góc trên trình duyệt Chrome.<br>2. Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>).`)
+      + `<br><br>Icon sổ tay sẽ hiện như một ứng dụng, mở được cả khi mất mạng.<br><button class="btn solid" style="margin-top:12px">Đã hiểu</button></div>`;
+    d.onclick = e => { if (e.target === d || e.target.tagName === "BUTTON") d.remove(); };
+    document.body.appendChild(d);
+  };
+})();
+</script>
+</body>
+</html>

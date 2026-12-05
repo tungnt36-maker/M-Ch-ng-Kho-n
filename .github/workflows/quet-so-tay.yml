@@ -1,0 +1,43 @@
+name: Quét sổ tay mã mỗi ngày
+
+on:
+  schedule:
+    - cron: "45 10 * * *"   # 17h45 giờ VN, mỗi ngày
+  workflow_dispatch:         # bấm Run workflow để quét ngay
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quet-so-tay
+  cancel-in-progress: false
+
+jobs:
+  quet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Giữ bộ nhớ đệm giữa các lần quét: khóa Gemini hết lượt thì dùng lại bài AI hôm trước
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: so-tay-cache-${{ github.run_id }}
+          restore-keys: so-tay-cache-
+      - name: Quét dữ liệu (không cần cài thư viện)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TZ: Asia/Ho_Chi_Minh
+        run: |
+          python quet_doc_lap.py
+          cp "So tay ma co phieu.html" index.html
+      - name: Lưu kết quả
+        run: |
+          git config user.name "so-tay-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html "So tay ma co phieu.html"
+          git diff --staged --quiet || git commit -m "Cập nhật sổ tay $(date +'%d/%m/%Y')"
+          git push

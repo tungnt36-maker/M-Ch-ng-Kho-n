@@ -1,0 +1,32 @@
+# -*- coding: utf-8 -*-
+SAU = {
+# ================= Ô TÔ, CÔNG NGHIỆP, VẬT LIỆU
+"HAX": ("Haxaco – đại lý Mercedes-Benz lớn nhất.", "Giảm lệ phí trước bạ → doanh số tăng|Xe sang phục hồi", "Biên mỏng, cạnh tranh xe điện", "Showroom mới", "Doanh số Mercedes"),
+"CTF": ("City Auto – đại lý Ford, Hyundai.", "Doanh số ô tô tăng", "Biên mỏng, nợ vay", "—", "Doanh số ô tô"),
+"HHS": ("Hoàng Huy – phân phối xe tải, đầu tư.", "Tiền mặt lớn", "Lợi nhuận thất thường", "—", "Lợi nhuận"),
+"VEA": ("VEAM – sở hữu cổ phần Honda, Toyota, Ford Việt Nam; cổ tức tiền mặt rất cao.", "Lợi nhuận từ liên doanh xe máy Honda|Cổ tức lớn", "Thoái vốn Nhà nước chậm|Phụ thuộc liên doanh", "—", "Cổ tức|Doanh số xe máy"),
+"SHI": ("Sơn Hà – thiết bị nước, inox, năng lượng.", "Nhu cầu xây dựng", "Biên mỏng", "—", "Lợi nhuận"),
+"NSH": ("Nhôm Sông Hồng.", "Thị giá thấp", "Quy mô nhỏ", "—", "Đầu cơ"),
+"PAC": ("Pin Ắc quy Miền Nam – ắc quy Đồng Nai, pin Con Ó.", "Cổ tức cao|Nhu cầu ắc quy xe, lưu trữ", "Giá chì|Cạnh tranh", "Ắc quy lưu trữ", "Giá chì"),
+"NAG": ("Nagakawa – điện máy.", "Thị giá thấp", "Biên mỏng", "—", "Lợi nhuận"),
+"VVS": ("VVS – thép, vật tư.", "Theo giá thép", "Quy mô nhỏ", "—", "Lợi nhuận"),
+"HVH": ("HVC – cơ điện.", "Xây dựng hồi phục", "Quy mô nhỏ", "—", "Lợi nhuận"),
+"PTB": ("Phú Tài – đá ốp lát, gỗ xuất khẩu, phân phối Toyota.", "Gỗ, đá xuất khẩu sang Mỹ|Phân phối ô tô", "Thuế Mỹ với gỗ", "Mở rộng đá thạch anh", "Đơn hàng xuất khẩu"),
+"TTF": ("Gỗ Trường Thành – đang tái cấu trúc.", "Đầu cơ", "Lỗ lũy kế", "—", "Rủi ro cao"),
+"MSR": ("Masan High-Tech Materials – mỏ vonfram Núi Pháo, chế biến kim loại.", "Giá vonfram tăng mạnh (Trung Quốc hạn chế xuất khẩu)|Kim loại chiến lược", "Lỗ do H.C. Starck|Nợ vay", "Thoái H.C. Starck, Núi Pháo", "Giá vonfram"),
+"KSV": ("Vimico – khai thác, chế biến đồng, vàng, đất hiếm.", "Giá đồng, vàng tăng|Câu chuyện đất hiếm", "Biến động giá kim loại", "Mỏ đồng Sin Quyền", "Giá đồng"),
+"AAH": ("Hợp Nhất – cổ phiếu nhỏ.", "Thị giá thấp", "Quy mô nhỏ", "—", "Đầu cơ"),
+"DHC": ("Đông Hải Bến Tre – giấy bao bì.", "Giấy bao bì xuất khẩu|Cổ tức", "Giá giấy phế liệu", "Nhà máy giấy mới", "Giá giấy"),
+"HHP": ("HHP Global – giấy, đầu tư.", "Thị giá thấp", "Lợi nhuận thấp", "—", "Đầu cơ"),
+"MZG": ("Miza – giấy bao bì.", "Bao bì xuất khẩu", "Mới niêm yết, biến động", "—", "Lợi nhuận"),
+# ================= ĐA NGÀNH, CHƯA PHÂN LOẠI
+"YEG": ("Yeah1 – truyền thông số, nội dung giải trí.", "Show giải trí, nội dung số tăng trưởng", "Lợi nhuận thất thường|Định giá cao", "Show truyền hình, bản quyền", "Doanh thu nội dung"),
+"FIT": ("FIT Group – đa ngành (dược, nông nghiệp).", "Thị giá thấp", "Lợi nhuận thấp", "—", "Đầu cơ"),
+"DL1": ("Alpha Seven – đa ngành.", "Thị giá thấp", "Quy mô nhỏ", "—", "Đầu cơ"),
+"DLG": ("Đức Long Gia Lai – BOT, năng lượng; nợ lớn.", "Đầu cơ", "Nợ lớn, lỗ lũy kế", "—", "Rủi ro cao"),
+"MBG": ("MBG – đa ngành nhỏ.", "Thị giá thấp", "Quy mô nhỏ", "—", "Đầu cơ"),
+"CRC": ("Create Capital – đa ngành nhỏ.", "Thị giá thấp", "Quy mô nhỏ", "—", "Đầu cơ"),
+"BIG": ("Big Invest – đa ngành nhỏ.", "Thị giá thấp", "Quy mô nhỏ", "—", "Đầu cơ"),
+"STH": ("STH – cổ phiếu nhỏ.", "Thị giá thấp", "Quy mô nhỏ", "—", "Đầu cơ"),
+"VTD": ("VTD – cổ phiếu nhỏ.", "Thị giá thấp", "Quy mô nhỏ", "—", "Đầu cơ"),
+}
