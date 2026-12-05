@@ -830,7 +830,7 @@ def muc_do(text):
 
 
 VM_CO = re.compile(r"lãi suất|tỷ giá|NHNN|Ngân hàng Nhà nước|\bFed\b|CPI|lạm phát|GDP|tăng trưởng kinh tế|tín dụng|thanh khoản hệ thống|"
-                   r"giải ngân|đầu tư công|ngân sách|thuế|tăng phí|chống bán phá giá|phòng vệ thương mại|xuất khẩu|nhập khẩu|cán cân|FDI|"
+                   r"giải ngân|đầu tư công|ngân sách|thuế (quan|đối ứng|nhập khẩu|xuất khẩu|GTGT|giá trị gia tăng|VAT|tiêu thụ đặc biệt|thu nhập doanh nghiệp|chứng khoán|bất động sản|tài sản)|đánh thuế|tăng phí|chống bán phá giá|phòng vệ thương mại|xuất khẩu|nhập khẩu|cán cân|FDI|"
                    r"khối ngoại|nâng hạng|FTSE|MSCI|tài khoản chứng khoán|thị trường chứng khoán|VN-?Index|"
                    r"giá (dầu|xăng|vàng|thép|điện|khí|urê|phân bón|cao su|gạo|cà phê|heo|đường|than|quặng|nhà)|OPEC|Brent|"
                    r"nghị định|nghị quyết|luật|quy hoạch|thông tư|Chính phủ|Thủ tướng|Quốc hội|Bộ (Tài chính|Xây dựng|Công Thương|Kế hoạch)|"
@@ -842,9 +842,14 @@ VM_DN = re.compile(r"vinh danh|giải thưởng|Awards|\btop \d+|bổ nhiệm|nh
                    r"đọc BCTC|chưa dùng hết|thêm [\d.,]+ tỷ đồng trái phiếu|phạt [\d.,]+ (triệu|tỷ)", re.I)
 VM_RAC = re.compile(r"thiệt mạng|tử vong|tai nạn|cháy|nổ|đuối nước|marathon|giải chạy|bóng đá|thể thao|ca sĩ|hoa hậu|showbiz|"
                     r"kiểm điểm|kỷ luật|bắt giữ|lừa đảo|khuyến mãi|hoàn tiền|Apple Pay|tặng quà|gọi vốn|startup|khởi nghiệp|"
-                    r"lễ khai mạc|lễ hội|tuyển sinh|thời tiết|ẩm thực|tiền mã hóa|tiền số|bitcoin", re.I)
-TEN_DN = re.compile(r"\b[A-Z][A-Za-z]*Bank\b|Tập đoàn [A-ZĐ]|Công ty|CTCP|Chứng khoán [A-ZĐ]|\([A-Z]{3}\)|Vingroup|Vinhomes|Hòa Phát|FPT|Bảo Việt|Masan|Viettel")
-VM_MANH = re.compile(r"lãi suất|tỷ giá|NHNN|\bFed\b|CPI|lạm phát|GDP|thuế|chống bán phá giá|xuất khẩu|nhập khẩu|FDI|khối ngoại|nâng hạng|"
+                    r"lễ khai mạc|lễ hội|tuyển sinh|thời tiết|ẩm thực|tiền mã hóa|tiền số|bitcoin|"
+                    r"hộ kinh doanh|môn bài|kiều bào|Việt kiều|người nộp thuế|sai sót|kiểm tra thuế|trốn thuế|Shark|bị hại|"
+                    r"vé tàu|tài xế|cắt giảm.{0,20}công việc|công việc có khả năng|tinh giản|thủ tục hành chính|bộ máy|cuộc gặp|hội đàm|"
+                    r"vàng miếng|vàng nhẫn|SJC|9999|Phú Quý|Bảo Tín|giá vàng hôm nay|vàng, bạc|vàng bạc|"
+                    r"Nhịp đập|Theo dấu dòng tiền|giúp VN-Index|VN-Index (ngừng|đảo chiều|phục hồi|tăng|giảm)|phiên VN-Index|"
+                    r"^Chứng khoán (tăng|giảm)|chọn cổ phiếu", re.I)
+TEN_DN = re.compile(r"ông [A-ZĐ]\w* [A-ZĐ]|\bFLC\b|\b[A-Z][A-Za-z]*Bank\b|Tập đoàn [A-ZĐ]|Công ty|CTCP|Chứng khoán [A-ZĐ]|\([A-Z]{3}\)|Vingroup|Vinhomes|Hòa Phát|FPT|Bảo Việt|Masan|Viettel")
+VM_MANH = re.compile(r"lãi suất|tỷ giá|NHNN|\bFed\b|CPI|lạm phát|GDP|thuế (quan|đối ứng|nhập khẩu|xuất khẩu)|chống bán phá giá|xuất khẩu|nhập khẩu|FDI|khối ngoại|nâng hạng|"
                      r"nghị định|nghị quyết|luật|quy hoạch|Chính phủ|Thủ tướng|Quốc hội|giá (dầu|vàng|thép|điện|khí|urê)", re.I)
 
 
@@ -855,6 +860,21 @@ def la_vi_mo(t, co_ma=False):
     if (co_ma or TEN_DN.search(t)) and not VM_MANH.search(t):
         return False                       # tin riêng doanh nghiệp → để ở trang mã
     return True
+
+
+def bo_trung_vm(ds):
+    """Bỏ tin trùng chủ đề (nhiều báo cùng đưa 1 tin) và chỉ giữ 1 tin giá vàng."""
+    out, cu, vang = [], [], False
+    for v in ds:
+        w = {x for x in re.findall(r"\w+", v["tieu_de"].lower()) if len(x) > 1 and not x.isdigit()}
+        if any(len(w & c) >= 0.65 * min(len(w), len(c)) for c in cu if c):
+            continue
+        if re.search(r"giá vàng", v["tieu_de"], re.I):
+            if vang:
+                continue
+            vang = True
+        cu.append(w); out.append(v)
+    return out
 
 
 def loc_vi_mo_ai(ds):
@@ -920,6 +940,7 @@ def lay_vi_mo():
                         "nguon": nguon, "nganh": nganh,
                         "tac_dong": "", "muc_do": muc_do(t + " " + mo)})
     out.sort(key=lambda x: -x.pop("_ng"))
+    out = bo_trung_vm(out)
     log(f"Tin các báo: {len(BAO)} tin, {len(out)} tin liên quan thị trường")
     return loc_vi_mo_ai(out[:80])[:60]
 
