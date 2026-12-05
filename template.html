@@ -170,6 +170,9 @@ details.gap .gnd{padding:6px 0 2px}
 details.bc{border-bottom:1px solid var(--line);padding:9px 0}details.bc summary{display:block}details.bc .tag{display:inline-block;width:auto;margin:2px 4px 2px 0}details.bc summary{list-style:none;cursor:pointer}details.bc summary::-webkit-details-marker{display:none}
 .bct{font-size:15px;margin-top:3px}details.bc[open] .bct{display:none}details.bc summary::after{content:"Bấm để xem tóm tắt ▾";display:block;font-size:12.5px;color:var(--mute);margin-top:2px}details.bc[open] summary::after{content:"Thu gọn ▴"}
 .bcd{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:15px}.bcs{display:flex;flex-wrap:wrap;gap:4px 14px}.bcb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.bcb .btn{font-size:14px;text-decoration:none}
+.tin .sapo{font-size:15px;color:var(--mute);margin:6px 0;line-height:1.5}
+.docgoc{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--red);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px}
+.tin .tag{display:inline-block;width:auto}
 </style>
 </head>
 <body>
@@ -411,10 +414,13 @@ $("#search").addEventListener("input", e => {
 // ---------------- tin vĩ mô
 function vmNhom(n){ const t = (n||"").toLowerCase(); return VM.filter(v => (v.nganh||[]).some(k => t.includes(k))); }
 function tinVM(t){
-  return `<div class="tin">${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.tieu_de)}</a>`:`<span class="tt">${esc(t.tieu_de)}</span>`}
+  const tom = (t.tom_tat||"").trim();
+  return `<div class="tin"><div class="tt" style="font-weight:800;font-size:17px;line-height:1.4">${esc(t.tieu_de)}</div>
     <div class="note">${esc(t.ngay||"")}${t.nguon?" · "+esc(t.nguon):""}</div>
     <div>${(t.nganh||[]).map(n=>`<span class="tag">${esc(n)}</span>`).join("")}${t.muc_do?`<span class="tag ${lop(t.muc_do)}">${esc(t.muc_do)}</span>`:""}</div>
-    ${t.tac_dong?`<div class="tacdong">👉 ${esc(t.tac_dong)}</div>`:""}</div>`;
+    ${tom && tom.length > 30 && !t.tieu_de.includes(tom.slice(0,40)) ? `<div class="sapo">${esc(tom.length>320?tom.slice(0,320).replace(/\s\S*$/,"")+"…":tom)}</div>` : ""}
+    ${t.tac_dong?`<div class="tacdong">👉 ${esc(t.tac_dong)}</div>`:""}
+    ${t.link?`<a class="docgoc" href="${esc(t.link)}" target="_blank" rel="noopener">📰 Đọc bài gốc ↗</a>`:""}</div>`;
 }
 function veViMo(){
   datTieuDe("Tin vĩ mô tuần"); $("#search").hidden = true; dsHienTai = [];
