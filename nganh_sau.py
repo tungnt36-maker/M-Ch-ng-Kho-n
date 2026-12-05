@@ -181,35 +181,35 @@ NGANH_SAU = {
     rui_ro=["Thuế đối ứng, thuế chống bán phá giá Mỹ", "Giá bán thấp do tồn kho", "Dịch bệnh, thời tiết", "Thẻ vàng IUU của EU chưa gỡ"],
     chi_bao=["Giá cá tra xuất khẩu, giá cá nguyên liệu", "Kết quả xét thuế POR của Mỹ", "Kim ngạch xuất khẩu thủy sản (VASEP)"],
     dau_nganh="VHC (đầu ngành), ANV, IDI, ASM"),
-"KHÁC – Bán lẻ": dict(
+"BÁN LẺ": dict(
     lam_gi="Bán lẻ điện thoại, điện máy, thực phẩm (MWG – Bách Hóa Xanh), dược phẩm (FRT – Long Châu), vàng bạc trang sức (PNJ), phân phối thiết bị (DGW).",
     chu_ky="Sức mua hồi phục chậm nhưng ổn định; thuế VAT giảm 2% được gia hạn hỗ trợ tiêu dùng. Câu chuyện tăng trưởng nằm ở mảng mới: Bách Hóa Xanh có lãi, Long Châu mở rộng nhanh, chuẩn bị IPO các công ty con. Mảng điện thoại, điện máy bão hòa.",
     dong_luc=["Bách Hóa Xanh, Long Châu tăng trưởng mạnh, có kế hoạch IPO", "Hỗ trợ thuế VAT, tăng lương cơ sở → sức mua", "Thị trường vàng được quản lý lại → PNJ lấy thị phần", "Chu kỳ thay điện thoại mới"],
     rui_ro=["Sức mua yếu, cạnh tranh thương mại điện tử", "Giá vàng biến động mạnh, khan hiếm nguyên liệu (PNJ)", "Mảng điện thoại, điện máy bão hòa", "Chi phí thuê mặt bằng tăng"],
     chi_bao=["Tổng mức bán lẻ hàng hóa", "Doanh thu hàng tháng MWG, FRT", "Giá vàng trong nước", "Số cửa hàng mới"],
     dau_nganh="MWG, FRT, PNJ, DGW"),
-"KHÁC – Thực phẩm, nông nghiệp": dict(
+"THỰC PHẨM, NÔNG NGHIỆP": dict(
     lam_gi="Hàng tiêu dùng (sữa, bia, thực phẩm chế biến), đường, chăn nuôi heo, nông nghiệp công nghệ cao, trái cây. Nhóm phòng thủ, doanh thu ổn định.",
     chu_ky="Tiêu dùng phục hồi chậm, nhóm hàng thiết yếu tăng trưởng thấp. Chăn nuôi heo lãi lớn nhờ giá heo hơi cao (dịch tả heo châu Phi làm giảm đàn) và giá thức ăn giảm. Thuế tiêu thụ đặc biệt với bia, nước ngọt có đường tăng từ 2026 là bất lợi. Sầu riêng, chuối xuất khẩu Trung Quốc tăng mạnh (HAG).",
     dong_luc=["Giá heo hơi cao, giá thức ăn giảm → BAF, DBC, MSN lãi lớn", "Xuất khẩu trái cây sang Trung Quốc (HAG)", "Thương hiệu mạnh, cổ tức đều (VNM, SAB)", "Tái cấu trúc, IPO công ty con (MSN)"],
     rui_ro=["Thuế tiêu thụ đặc biệt bia, đồ uống có đường", "Sức mua yếu, cạnh tranh hàng ngoại", "Dịch bệnh vật nuôi", "Giá đường thế giới, đường lậu"],
     chi_bao=["Giá heo hơi", "Giá ngô, đậu tương (thức ăn chăn nuôi)", "Giá đường", "Doanh thu tiêu dùng nội địa"],
     dau_nganh="MSN, VNM, SAB (tiêu dùng), BAF, DBC (heo), HAG (trái cây), QNS, SBT (đường)"),
-"KHÁC – Bảo hiểm, tài chính": dict(
+"BẢO HIỂM, TÀI CHÍNH": dict(
     lam_gi="Bảo hiểm nhân thọ, phi nhân thọ và cho thuê tài chính. Lợi nhuận đến từ phí bảo hiểm và đầu tư tiền nhàn rỗi (tiền gửi, trái phiếu, cổ phiếu).",
     chu_ky="Bảo hiểm nhân thọ đang hồi phục chậm sau khủng hoảng niềm tin 2023 (bán chéo qua ngân hàng bị cấm). Phi nhân thọ tăng trưởng ổn định theo tín dụng, xe ô tô. Lãi suất tiền gửi thấp làm giảm thu nhập đầu tư.",
     dong_luc=["Luật Kinh doanh bảo hiểm mới minh bạch hơn", "Bảo hiểm xe, tài sản tăng theo kinh tế", "Thị trường chứng khoán tốt → lãi đầu tư", "Bảo hiểm sức khỏe tăng nhu cầu"],
     rui_ro=["Bảo hiểm nhân thọ khó bán, hủy hợp đồng", "Lãi suất thấp → thu nhập đầu tư giảm", "Thiên tai (bão Yagi…) → chi bồi thường lớn", "Cạnh tranh giá phí"],
     chi_bao=["Doanh thu phí bảo hiểm (Bộ Tài chính)", "Lãi suất tiền gửi", "Thiên tai lớn"],
     dau_nganh="BVH, MIG, BMI, EVF"),
-"KHÁC – Ô tô, công nghiệp, vật liệu": dict(
+"Ô TÔ, CÔNG NGHIỆP, VẬT LIỆU": dict(
     lam_gi="Phân phối ô tô, sản xuất xe máy (VEA – Honda, Yamaha, Toyota), nhựa, pin, ắc quy, thiết bị điện, vật liệu xây dựng, đá ốp lát, khai khoáng.",
     chu_ky="Nhóm đa dạng, mỗi mã một câu chuyện. Ô tô hưởng lợi giảm lệ phí trước bạ và lãi suất vay mua xe thấp nhưng cạnh tranh xe Trung Quốc, xe điện. Khai khoáng (MSR, KSV) gắn với giá kim loại và đất hiếm. Vật liệu xây dựng đi theo BĐS, đầu tư công.",
     dong_luc=["Giảm lệ phí trước bạ, lãi vay mua xe thấp", "Đầu tư công, BĐS → vật liệu xây dựng", "Giá vàng, kim loại, đất hiếm tăng (khai khoáng)", "Cổ tức tiền mặt cao (VEA, PAC)"],
     rui_ro=["Xe Trung Quốc, xe điện cạnh tranh", "Giá nguyên vật liệu biến động", "Thanh khoản thấp ở nhiều mã nhỏ", "Phụ thuộc chính sách thuế, phí"],
     chi_bao=["Doanh số ô tô (VAMA)", "Giá kim loại, vonfram, đồng", "Chính sách lệ phí trước bạ"],
     dau_nganh="VEA, HAX, PAC, PTB, MSR, KSV"),
-"KHÁC – Đa ngành, chưa phân loại": dict(
+"ĐA NGÀNH": dict(
     lam_gi="Các doanh nghiệp đa ngành hoặc mảng đặc thù: truyền thông, dược – nông nghiệp, tài chính, khoáng sản, công nghệ nhỏ.",
     chu_ky="Nhóm không theo một chu kỳ chung; giá chủ yếu chạy theo câu chuyện riêng từng doanh nghiệp và dòng tiền đầu cơ. Cần xem kỹ kết quả kinh doanh và nợ vay từng mã.",
     dong_luc=["Câu chuyện tái cấu trúc, thoái vốn, M&A riêng từng mã", "Dòng tiền đầu cơ khi thị trường sôi động"],

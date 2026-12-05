@@ -387,11 +387,11 @@ def lay_dong_tien(ma):
 BC_URL = "https://tungnt36-maker.github.io/Baocaocongtyck-1986/reports.json"
 NHOM_TU_KHOA = [("ngân hàng", "NGÂN HÀNG"), ("chứng khoán", "CHỨNG KHOÁN"), ("khu công nghiệp", "BẤT ĐỘNG SẢN"), ("kcn", "BẤT ĐỘNG SẢN"),
                 ("bất động sản", "BẤT ĐỘNG SẢN"), ("bđs", "BẤT ĐỘNG SẢN"), ("thép", "THÉP"), ("dầu khí", "DẦU KHÍ"), ("điện", "ĐIỆN NƯỚC"),
-                ("bán lẻ", "KHÁC – Bán lẻ"), ("thủy sản", "THỦY SẢN"), ("dệt may", "MAY MẶC"), ("cảng", "CẢNG"), ("logistics", "CẢNG"),
+                ("bán lẻ", "BÁN LẺ"), ("thủy sản", "THỦY SẢN"), ("dệt may", "MAY MẶC"), ("cảng", "CẢNG"), ("logistics", "CẢNG"),
                 ("vận tải", "VẬN TẢI"), ("hàng không", "HÀNG KHÔNG"), ("phân bón", "PHÂN BÓN"), ("cao su", "CAO SU"), ("xi măng", "XÂY DỰNG"),
                 ("vật liệu", "XÂY DỰNG"), ("xây dựng", "XÂY DỰNG"), ("đầu tư công", "ĐẦU TƯ CÔNG"), ("công nghệ", "CÔNG NGHỆ"),
-                ("nhựa", "NHỰA"), ("hóa chất", "HÓA CHẤT"), ("dược", "DƯỢC PHẨM"), ("bảo hiểm", "KHÁC – Bảo hiểm, tài chính"),
-                ("thực phẩm", "KHÁC – Thực phẩm, nông nghiệp"), ("tiêu dùng", "KHÁC – Thực phẩm, nông nghiệp")]
+                ("nhựa", "NHỰA"), ("hóa chất", "HÓA CHẤT"), ("dược", "DƯỢC PHẨM"), ("bảo hiểm", "BẢO HIỂM, TÀI CHÍNH"),
+                ("thực phẩm", "THỰC PHẨM, NÔNG NGHIỆP"), ("tiêu dùng", "THỰC PHẨM, NÔNG NGHIỆP")]
 REC_LOAI = {"buy": "mua", "add": "mua", "outperform": "mua", "hold": "giữ", "neutral": "giữ", "sell": "bán", "underperform": "bán"}
 REC_CHU = [("mua", "mua"), ("khả quan", "mua"), ("tích lũy", "mua"), ("tăng tỷ trọng", "mua"), ("outperform", "mua"), ("buy", "mua"),
            ("nắm giữ", "giữ"), ("trung lập", "giữ"), ("theo dõi", "giữ"), ("hold", "giữ"), ("neutral", "giữ"),

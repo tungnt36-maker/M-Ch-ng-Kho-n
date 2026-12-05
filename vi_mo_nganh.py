@@ -258,7 +258,7 @@ VI_MO_NGANH = {
      "Xuất khẩu thủy sản khai thác sang EU bị kiểm tra gắt.",
      "Cá tra nuôi ít bị ảnh hưởng hơn hải sản khai thác."),
 ],
-"KHÁC – Bán lẻ": [
+"BÁN LẺ": [
     ("Gia hạn giảm thuế VAT 2%, tăng lương cơ sở",
      "Người dân có thêm tiền tiêu → sức mua tăng.",
      "MWG, FRT hưởng lợi; theo dõi tổng mức bán lẻ hằng tháng."),
@@ -269,7 +269,7 @@ VI_MO_NGANH = {
      "Cửa hàng vàng nhỏ khó hoạt động → PNJ lấy thêm thị phần.",
      "Theo dõi chính sách vàng của NHNN và giá vàng."),
 ],
-"KHÁC – Thực phẩm, nông nghiệp": [
+"THỰC PHẨM, NÔNG NGHIỆP": [
     ("Giá heo hơi cao do dịch tả heo làm giảm đàn",
      "Doanh nghiệp chăn nuôi lãi lớn.",
      "BAF, DBC, MSN hưởng lợi; theo dõi giá heo hơi hằng tuần."),
@@ -280,7 +280,7 @@ VI_MO_NGANH = {
      "Sầu riêng, chuối được mở cửa → doanh thu tăng mạnh.",
      "HAG hưởng lợi; theo dõi quy định kiểm dịch của Trung Quốc."),
 ],
-"KHÁC – Bảo hiểm, tài chính": [
+"BẢO HIỂM, TÀI CHÍNH": [
     ("Bảo hiểm nhân thọ mất niềm tin sau vụ bán chéo qua ngân hàng",
      "Doanh thu phí nhân thọ giảm, khách hủy hợp đồng.",
      "Doanh nghiệp phi nhân thọ (MIG, BMI) ít bị ảnh hưởng hơn."),
@@ -291,7 +291,7 @@ VI_MO_NGANH = {
      "Chi bồi thường tăng đột biến.",
      "Theo dõi tỷ lệ bồi thường mỗi quý."),
 ],
-"KHÁC – Ô tô, công nghiệp, vật liệu": [
+"Ô TÔ, CÔNG NGHIỆP, VẬT LIỆU": [
     ("Giảm lệ phí trước bạ ô tô, lãi vay mua xe thấp",
      "Doanh số ô tô tăng.",
      "HAX, CTF hưởng lợi; theo dõi doanh số VAMA hằng tháng."),
@@ -302,7 +302,7 @@ VI_MO_NGANH = {
      "Doanh nghiệp khai khoáng lãi lớn.",
      "MSR, KSV hưởng lợi; theo dõi giá kim loại thế giới."),
 ],
-"KHÁC – Đa ngành, chưa phân loại": [
+"ĐA NGÀNH": [
     ("Không có chính sách chung cho nhóm",
      "Giá chạy theo câu chuyện riêng từng doanh nghiệp và dòng tiền đầu cơ.",
      "Xem kỹ BCTC từng quý, nợ vay và giao dịch của cổ đông lớn trước khi quyết định."),

@@ -26,17 +26,17 @@ NGAY = "05/12/2026"
 
 # ---------------------------------------------------------------- nhóm KHÁC (mã ngoài 21 nhóm của web)
 KHAC = {
-    "KHÁC – Bán lẻ": ["MWG", "FRT", "DGW", "PNJ"],
-    "KHÁC – Thực phẩm, nông nghiệp": ["MSN", "VNM", "SAB", "KDC", "MCH", "QNS", "SBT", "PAN", "BAF", "DBC", "HNG", "HAG",
+    "BÁN LẺ": ["MWG", "FRT", "DGW", "PNJ"],
+    "THỰC PHẨM, NÔNG NGHIỆP": ["MSN", "VNM", "SAB", "KDC", "MCH", "QNS", "SBT", "PAN", "BAF", "DBC", "HNG", "HAG",
                                       "NAF", "HNM", "VHE", "TSC", "ABS", "HSL"],
-    "KHÁC – Bảo hiểm, tài chính": ["BVH", "MIG", "BMI", "EVF"],
-    "KHÁC – Ô tô, công nghiệp, vật liệu": ["HAX", "CTF", "HHS", "VEA", "SHI", "NSH", "PAC", "NAG", "VVS", "HVH", "PTB", "TTF",
+    "BẢO HIỂM, TÀI CHÍNH": ["BVH", "MIG", "BMI", "EVF"],
+    "Ô TÔ, CÔNG NGHIỆP, VẬT LIỆU": ["HAX", "CTF", "HHS", "VEA", "SHI", "NSH", "PAC", "NAG", "VVS", "HVH", "PTB", "TTF",
                                            "MSR", "KSV", "AAH", "DHC", "HHP", "MZG"],
-    "KHÁC – Đa ngành, chưa phân loại": ["YEG", "FIT", "DL1", "DLG", "MBG", "CRC", "BIG", "STH", "VTD"] + CHUA_RO,
+    "ĐA NGÀNH": ["YEG", "FIT", "DL1", "DLG", "MBG", "CRC", "BIG", "STH", "VTD"] + CHUA_RO,
 }
 KHAC_MA = {m: g for g, ds in KHAC.items() for m in ds}
-TU_KHOA_KHAC = {"KHÁC – Bán lẻ": "bán lẻ", "KHÁC – Thực phẩm, nông nghiệp": "thực phẩm",
-                "KHÁC – Bảo hiểm, tài chính": "bảo hiểm", "KHÁC – Ô tô, công nghiệp, vật liệu": "ô tô", }
+TU_KHOA_KHAC = {"BÁN LẺ": "bán lẻ", "THỰC PHẨM, NÔNG NGHIỆP": "thực phẩm",
+                "BẢO HIỂM, TÀI CHÍNH": "bảo hiểm", "Ô TÔ, CÔNG NGHIỆP, VẬT LIỆU": "ô tô", }
 
 # ---------------------------------------------------------------- bối cảnh nhóm ngành (thuận lợi / khó khăn / chính sách hiện tại)
 CTX = {
@@ -86,12 +86,12 @@ CTX = {
                     ["Biên mỏng, giá vật liệu", "Một số đơn vị giải ngân chậm"], "Thủ tướng chấm điểm tiến độ giải ngân; dự án cao tốc, đường sắt."),
     "HỌ VIETTEL": (["Hạ tầng 5G, chuyển đổi số"], ["Định giá cao"], "Chính sách viễn thông, 5G."),
     "DƯỢC PHẨM": (["Ngành phòng thủ khi thị trường biến động"], ["Đấu thầu thuốc bệnh viện"], "Luật Dược, đấu thầu thuốc."),
-    "KHÁC – Bán lẻ": (["Tổng mức bán lẻ tăng ~14% (số liệu công bố 12/11)", "Mùa mua sắm cuối năm, Tết"], ["Cạnh tranh TMĐT", "Giá vàng giảm mạnh 3 tháng (ảnh hưởng PNJ)"],
+    "BÁN LẺ": (["Tổng mức bán lẻ tăng ~14% (số liệu công bố 12/11)", "Mùa mua sắm cuối năm, Tết"], ["Cạnh tranh TMĐT", "Giá vàng giảm mạnh 3 tháng (ảnh hưởng PNJ)"],
                       "Chính sách VAT, quản lý thị trường vàng."),
-    "KHÁC – Thực phẩm, nông nghiệp": (["Tiêu dùng nội địa, mùa Tết"], ["Giá nguyên liệu, dịch bệnh chăn nuôi"], "Thuế tiêu thụ đặc biệt (bia, nước ngọt)."),
-    "KHÁC – Bảo hiểm, tài chính": (["Lãi suất cao → lợi nhuận đầu tư tăng"], ["Siết bán bảo hiểm qua ngân hàng"], "Luật Kinh doanh bảo hiểm."),
-    "KHÁC – Ô tô, công nghiệp, vật liệu": (["Sức mua ô tô cuối năm"], ["Lãi vay mua xe tăng"], "Lệ phí trước bạ, thuế đối ứng (gỗ)."),
-    "KHÁC – Đa ngành, chưa phân loại": ([], [], ""),
+    "THỰC PHẨM, NÔNG NGHIỆP": (["Tiêu dùng nội địa, mùa Tết"], ["Giá nguyên liệu, dịch bệnh chăn nuôi"], "Thuế tiêu thụ đặc biệt (bia, nước ngọt)."),
+    "BẢO HIỂM, TÀI CHÍNH": (["Lãi suất cao → lợi nhuận đầu tư tăng"], ["Siết bán bảo hiểm qua ngân hàng"], "Luật Kinh doanh bảo hiểm."),
+    "Ô TÔ, CÔNG NGHIỆP, VẬT LIỆU": (["Sức mua ô tô cuối năm"], ["Lãi vay mua xe tăng"], "Lệ phí trước bạ, thuế đối ứng (gỗ)."),
+    "ĐA NGÀNH": ([], [], ""),
 }
 
 # ---------------------------------------------------------------- tin vĩ mô tuần (sửa / thêm ở đây)
@@ -151,7 +151,7 @@ def tao_du_lieu():
     for ma in ds:
         nhom = KHAC_MA.get(ma) or xep_nhom(ma)
         if nhom.startswith("KHÁC – Chưa"):
-            nhom = "KHÁC – Đa ngành, chưa phân loại"
+            nhom = "ĐA NGÀNH"
         ten, mo_ta, uu, kho, luu, du_an = MA.get(ma, ("", "Chưa có thông tin chi tiết – cần bổ sung.", "", "", "", ""))
         ctx = CTX.get(nhom, ([], [], ""))
         nganh_mt = tra_nganh(nhom, TU_KHOA_KHAC.get(nhom, ""))
