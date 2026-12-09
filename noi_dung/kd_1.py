@@ -12,7 +12,7 @@ KD = {
 "HDB": "Cho vay SME, nông nghiệp, chuỗi cung ứng, cá nhân; tài chính tiêu dùng HD Saison; ngân hàng số Vikki. Hưởng lợi từ hệ sinh thái Sovico (Vietjet) – thu phí, bảo hiểm, thanh toán vé.",
 "STB": "Ngân hàng bán lẻ với mạng lưới chi nhánh rộng (cả Lào, Campuchia), cho vay cá nhân và SME. Lợi nhuận từ lãi cho vay, phí; vài năm qua phần lớn lợi nhuận dùng xử lý nợ tồn đọng sau sáp nhập Phương Nam.",
 "SHB": "Cho vay doanh nghiệp lớn, dự án hạ tầng, năng lượng là chính, đang chuyển hướng bán lẻ. Thu nhập chủ yếu từ lãi cho vay; liên quan hệ sinh thái T&T Group.",
-"LPB": "Ngân hàng có mạng lưới rộng ở nông thôn (từng gắn với bưu điện), cho vay cá nhân, hộ kinh doanh. Ngoài lãi cho vay còn có lãi từ đầu tư cổ phiếu (sở hữu cổ phần FPT).",
+"LPB": "Ngân hàng có mạng lưới rộng ở nông thôn (từng gắn với bưu điện), cho vay cá nhân, hộ kinh doanh. Nguồn thu chính là lãi cho vay và phí dịch vụ.",
 "TPB": "Ngân hàng số: cho vay cá nhân, mua nhà, mua xe, SME qua kênh số (LiveBank, app). Thu nhập từ lãi cho vay và phí; chi phí vận hành thấp nhờ số hóa.",
 "VIB": "Ngân hàng bán lẻ: cho vay mua nhà, mua ô tô (dẫn đầu), thẻ tín dụng. Thu nhập chủ yếu là lãi cho vay cá nhân, phí thẻ và bảo hiểm.",
 "MSB": "Cho vay SME, doanh nghiệp xuất nhập khẩu, cá nhân; tài trợ thương mại. Thu nhập từ lãi cho vay, phí; có công ty tài chính FCCOM đang bán.",

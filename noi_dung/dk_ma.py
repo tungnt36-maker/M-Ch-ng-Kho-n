@@ -12,7 +12,7 @@ DK = {
 "HDB": ("Vietjet, hệ sinh thái Sovico tăng trưởng|Nới room nhờ nhận Vikki Bank", "Vikki Bank lỗ kéo dài|Rủi ro từ giao dịch hệ sinh thái"),
 "STB": ("Hoàn tất xử lý nợ cũ, được chia cổ tức|Đấu giá cổ phần tìm được nhà đầu tư chiến lược", "Đấu giá cổ phần chậm, không có người mua|Phát sinh thêm nghĩa vụ từ vụ án cổ đông cũ"),
 "SHB": ("Đầu tư công, dự án năng lượng giải ngân|Chia cổ tức tiền mặt", "Khách hàng lớn khó khăn → nợ xấu|Pha loãng do tăng vốn"),
-"LPB": ("Lợi nhuận tăng, cổ phần FPT tăng giá", "Biến động cổ đông, quản trị|FPT giảm giá"),
+"LPB": ("Lợi nhuận tăng, tín dụng bán lẻ nông thôn tăng|Cổ đông lớn mới (nhóm Vingroup) ổn định, hỗ trợ tăng vốn", "Biến động cổ đông lớn, thay đổi quản trị|Nợ xấu cá nhân, hộ kinh doanh tăng"),
 "VIB": ("Cho vay mua nhà, mua xe, thẻ tăng mạnh", "Nợ xấu bán lẻ tăng|Cạnh tranh lãi vay mua nhà"),
 "TPB": ("Bán lẻ số tăng, nợ xấu giảm", "Nợ xấu bán lẻ, BĐS tăng"),
 "MSB": ("Bán xong công ty tài chính FCCOM → lãi đột biến", "Tăng trưởng chậm, thiếu câu chuyện"),
