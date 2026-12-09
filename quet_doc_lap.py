@@ -1384,6 +1384,21 @@ def _vmn_python(nhom, ds_ma, bc, tin, tl, kk):
     return " ".join(cau), tl, kk, "; ".join(tdm) + ("." if tdm else "")
 
 
+VM_KHOA = ("lãi suất", "tỷ giá", "lạm phát", "cpi", "gdp", "tăng trưởng", "tín dụng", "fed", "usd", "đô la", "xuất khẩu",
+           "nhập khẩu", "thuế", "fdi", "đầu tư công", "nâng hạng", "ftse", "khối ngoại", "ngân hàng nhà nước", "nhnn",
+           "chính sách", "nghị quyết", "giá dầu", "giá vàng", "trái phiếu", "thanh khoản", "kinh tế", "pmi", "bán lẻ")
+
+
+def vm_chung(d, n=10):
+    """Tin vĩ mô chung (lãi suất, tỷ giá, tăng trưởng, chính sách…) – dùng cho mọi mã, mọi ngành."""
+    ds = [v for v in d.get("vi_mo", []) if any(k in (v.get("tieu_de", "") + " " + v.get("tom_tat", "")).lower() for k in VM_KHOA)]
+    return ds[:n]
+
+
+VM_YEU_CAU = ("lãi suất (huy động, cho vay, điều hành NHNN, FED), tỷ giá USD/VND, tăng trưởng tín dụng, GDP – mục tiêu tăng trưởng, "
+              "lạm phát, đầu tư công, xuất khẩu – thuế Mỹ, giá hàng hóa (dầu, thép, phân bón…), dòng vốn ngoại – nâng hạng thị trường, chính sách ngành")
+
+
 def vi_mo_nganh(d):
     """Vĩ mô từng nhóm ngành: ưu tiên báo cáo ngành CTCK, rồi tin các báo. Còn lượt AI thì AI viết, hết thì Python tự ghép."""
     out = {}
@@ -1396,6 +1411,8 @@ def vi_mo_nganh(d):
         o = {"thuan_loi": tl2, "kho_khan": kk2, "chinh_sach": cs, "tom_tat": tom, "tac_dong_ma": tdm,
              "so_lieu": tom, "nguon": "Python tổng hợp từ báo cáo CTCK, tin báo, giá & dòng tiền"}
         c = doc_cache(_slug(nhom), "vmn") if KHOA else None
+        if c and c.get("_v") != 2:
+            c = None
         if KHOA and not c and (bc or tin) and con_ai():
             ma = ", ".join(m["ma"] for m in ds_ma)
             pr = f"""Bạn là chuyên viên phân tích ngành ở công ty chứng khoán Việt Nam. Viết tiếng Việt dễ hiểu, cụ thể, chỉ dùng dữ liệu dưới đây,
@@ -1403,20 +1420,27 @@ không bịa số, không khuyến nghị mua bán. Nhóm ngành: {nhom}. Các m
 1) Báo cáo ngành của các công ty chứng khoán (nguồn ưu tiên):
 """ + "\n".join(f"- {b.get('ngay','')} {b.get('ctck','')}: {b.get('tieu_de','')}" for b in bc[:10]) + """
 2) Tin các báo uy tín gần đây:
-""" + "\n".join(f"- {t.get('ngay','')} [{t.get('nguon','')}] {t['tieu_de']} – {t.get('tom_tat','')[:160]}" for t in tin[:12]) + f"""
+""" + "\n".join(f"- {t.get('ngay','')} [{t.get('nguon','')}] {t['tieu_de']} – {t.get('tom_tat','')[:160]}" for t in tin[:12]) + """
+2b) Tin vĩ mô chung của nền kinh tế:
+""" + "\n".join(f"- {t.get('ngay','')} {t['tieu_de']} – {t.get('tom_tat','')[:140]}" for t in vm_chung(d)) + f"""
 3) Số liệu nhóm: {tom} {tdm}
 4) Luận điểm cốt lõi của ngành (đã có, KHÔNG viết lại, chỉ đối chiếu): {NEN.NGANH_SAU.get(nhom, {}).get('chu_ky', '')}
 
 Trả về đúng JSON:
 {{"tom_tat":"4-6 câu: điểm tin & báo cáo CTCK MỚI NHẤT về ngành – có gì mới, CTCK đang nhìn ngành thế nào, tin mới củng cố hay làm yếu luận điểm cốt lõi",
-"thuan_loi":["2-3 điểm thuận lợi MỚI xuất hiện từ tin"],"kho_khan":["2-3 điểm khó khăn MỚI xuất hiện từ tin"],
-"chinh_sach":"2-3 câu chính sách vĩ mô đang tác động",
+"thuan_loi":["3-4 điểm thuận lợi MỚI từ tin, ít nhất 2 điểm là yếu tố VĨ MÔ (lãi suất, tỷ giá, tín dụng, tăng trưởng, chính sách, giá hàng hóa, dòng vốn ngoại) và nói rõ vì sao có lợi cho ngành"],
+"kho_khan":["3-4 điểm khó khăn MỚI từ tin, ít nhất 2 điểm là yếu tố VĨ MÔ và nói rõ vì sao bất lợi cho ngành"],
+"chinh_sach":"4-5 câu: bức tranh vĩ mô hiện tại ({VM_YEU_CAU}) – yếu tố nào đang tác động mạnh nhất tới ngành, theo hướng nào",
 "tac_dong_ma":"2-3 câu: mã nào trong nhóm hưởng lợi / chịu ảnh hưởng nhiều nhất và vì sao"}}"""
-            c = ai(pr, 2500)
+            c = ai(pr, 3000)
             if c:
+                c["_v"] = 2
                 ghi_cache(_slug(nhom), "vmn", c)
         moi = bool(c)
-        c = c or (cache_cu(_slug(nhom), "vmn") if KHOA else None)
+        if not c and KHOA:
+            c = cache_cu(_slug(nhom), "vmn")
+            if c and c.get("_v") != 2:
+                c = None
         if c:
             for k in ("tom_tat", "chinh_sach", "tac_dong_ma"):
                 if c.get(k):
@@ -1434,10 +1458,10 @@ def dau_nen(m):
     import hashlib
     pt = m["pt"]
     x = json.dumps([pt.get(k) for k in ("kinh_doanh", "vi_the", "huong_loi", "kho_khan_rieng", "dk_tot", "dk_xau")], ensure_ascii=False)
-    return hashlib.md5(x.encode("utf-8")).hexdigest()[:10]
+    return "v2" + hashlib.md5(x.encode("utf-8")).hexdigest()[:10]
 
 
-def ai_ma(m, vm_nhom):
+def ai_ma(m, vm_nhom, vm_c=()):
     dau = dau_nen(m)
     c = doc_cache(m["ma"], "ai2")
     if c and c.get("_dau") != dau:
@@ -1450,6 +1474,8 @@ def ai_ma(m, vm_nhom):
     tin = "\n".join(f"- {t['ngay']} [{t.get('nguon','')}] {t['tieu_de']}" + (f" – {t['tom_tat'][:160]}" if t.get('tom_tat') else "") for t in m["tin_tuc"][:10])
     bc = "\n".join(f"- {b['ngay']} {b['ctck']}: {b['kn']} giá MT {b['gia_mt']} – {b['tieu_de']}" for b in (m.get("ctck") or {}).get("ds", [])[:8])
     vm = "\n".join("- " + v["tieu_de"] for v in vm_nhom[:8])
+    da_vm = {v["tieu_de"] for v in vm_nhom[:8]}
+    vmc = "\n".join("- " + v["tieu_de"] + (f" – {v['tom_tat'][:120]}" if v.get("tom_tat") else "") for v in vm_c if v["tieu_de"] not in da_vm)
     pr = f"""Bạn là chuyên viên phân tích cổ phiếu Việt Nam. Nhiệm vụ: PHÂN TÍCH TIN MỚI của mã {m['ma']} – {m['ten']} (nhóm {m['nhom']}).
 Viết tiếng Việt dễ hiểu, cụ thể, chỉ dùng dữ liệu dưới đây, không bịa số, không khuyến nghị mua bán.
 Kinh doanh chính: {pt.get('kinh_doanh','')}
@@ -1464,21 +1490,26 @@ Báo cáo công ty chứng khoán gần đây:
 {bc or '(không có)'}
 Tin vĩ mô / ngành liên quan:
 {vm or '(không có)'}
+Tin vĩ mô chung của nền kinh tế:
+{vmc or '(không có)'}
 
 Trả về đúng JSON:
-{{"tom_tat_tin":"3-5 câu: tuần này có tin gì đáng chú ý về mã và ngành, tin nào nóng nhất, tác động chung là tích cực hay tiêu cực",
+{{"tom_tat_tin":"4-6 câu: tuần này có tin gì đáng chú ý về mã và ngành, tin nào nóng nhất; nói thêm bối cảnh vĩ mô hiện tại đang hỗ trợ hay gây áp lực cho mã; tác động chung là tích cực hay tiêu cực",
+"vi_mo_ma":[{{"yeu_to":"tên yếu tố vĩ mô ngắn gọn","huong":"tích cực|tiêu cực|trung tính","tac_dong":"1-2 câu: yếu tố này đang diễn biến ra sao và tác động cụ thể tới doanh thu, lợi nhuận, chi phí vốn hoặc định giá của {m['ma']}"}}],
 "tac_dong_tin":[{{"tieu_de":"giữ nguyên tiêu đề (tối đa 6 tin nóng nhất)","muc_do":"tích cực|tiêu cực|trung tính","tac_dong":"1-2 câu: tác động tới lợi nhuận, dòng tiền, giá cổ phiếu"}}],
 "cung_co":"1-2 câu: tin mới củng cố hay làm yếu luận điểm hưởng lợi/khó khăn ở trên",
 "nhan_dinh_ctck":"2-3 câu tóm tắt các CTCK đang nhìn doanh nghiệp thế nào (bỏ trống nếu không có báo cáo)",
 "can_chu_y":["2-3 điều cần chú ý ngay từ tin mới: sự kiện sắp tới, mốc giá, rủi ro"],
 "dk_danh_dau":[{{"dk":"chép NGUYÊN VĂN từng điều kiện thuận lợi/khó khăn ở trên","trang_thai":"đang xảy ra|một phần|chưa|không rõ","ly_do":"dưới 15 chữ, dẫn tin/số liệu làm căn cứ"}}]}}
+QUY TẮC vĩ mô: "vi_mo_ma" ghi 3-5 yếu tố vĩ mô ảnh hưởng thật tới mã này, chọn trong: {VM_YEU_CAU}; ưu tiên yếu tố có tin làm căn cứ, chỉ nói đúng mức, không bịa số.
 QUY TẮC đánh dấu: điều kiện có nhiều ý (ngăn bởi dấu phẩy) thì chỉ ghi "đang xảy ra" khi Ý CHÍNH (ý đầu) đúng; chỉ ý phụ đúng thì ghi "một phần".
 Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") KHÔNG được cùng "đang xảy ra". Không có tin/số liệu làm căn cứ thì ghi "không rõ"."""
     # 1) Gemini tự tìm tin trên Google + phân tích
     if con_tim():
         pr_tim = (f"Dùng Google Search tìm TIN MỚI NHẤT (30 ngày gần đây, hôm nay {dt.date.today():%d/%m/%Y}) về cổ phiếu {m['ma']} – {m['ten']} "
                   "trên báo tài chính uy tín Việt Nam (CafeF, Vietstock, VnEconomy, Báo Đầu tư, Người Quan Sát, Thanh Niên, VnExpress…): "
-                  "kết quả kinh doanh, dự án, hợp đồng, cổ tức, phát hành, giao dịch cổ đông lớn, pháp lý, nhận định CTCK. "
+                  "kết quả kinh doanh, dự án, hợp đồng, cổ tức, phát hành, giao dịch cổ đông lớn, pháp lý, nhận định CTCK; "
+                  "đồng thời tìm bối cảnh VĨ MÔ mới nhất tác động tới ngành của mã (lãi suất, tỷ giá, tín dụng, tăng trưởng, chính sách, giá hàng hóa, thuế Mỹ, dòng vốn ngoại). "
                   "Bỏ qua bài tổng hợp nhiều mã chỉ nhắc thoáng qua. Chỉ dùng tin có thật tìm được, không bịa.\n\n" + pr +
                   '\n\nThêm khóa "tin_moi":[{"tieu_de":"","ngay":"dd/mm/yyyy","nguon":"tên báo","muc_do":"tích cực|tiêu cực|trung tính","tac_dong":"1-2 câu"}] '
                   "(tối đa 6 tin mới nhất tìm được). Chỉ trả về JSON, không giải thích thêm.")
@@ -1512,6 +1543,9 @@ def ap_ai(m, j):
     for k in ("tom_tat_tin", "cung_co", "nhan_dinh_ctck"):
         if j.get(k):
             pt[k] = j[k]
+    vmm = [x for x in (j.get("vi_mo_ma") or []) if isinstance(x, dict) and x.get("yeu_to")]
+    if vmm:
+        pt["vi_mo_ma"] = vmm[:5]
     if isinstance(j.get("can_chu_y"), list) and j["can_chu_y"]:
         pt["can_chu_y"] = j["can_chu_y"]
     if isinstance(j.get("dk_danh_dau"), list):
@@ -1610,10 +1644,11 @@ def main(gioi_han=0):
         log("  vĩ mô ngành lỗi:", e)
     if KHOA:
         log("AI viết phân tích...")
+        vmc = vm_chung(d)
         thu_tu = sorted(ds, key=lambda m: -((m.get("gia_dl") or {}).get("gt20_ty") or 0))
         for i, m in enumerate(thu_tu, 1):
             vm_nhom = [v for v in d["vi_mo"] if any(k in m["nhom"].lower() for k in v.get("nganh", []))]
-            ai_ma(m, vm_nhom)
+            ai_ma(m, vm_nhom, vmc)
             if i % 20 == 0:
                 log(f"  AI {i}/{len(ds)}")
     # dòng tiền theo nhóm + top mã hút tiền

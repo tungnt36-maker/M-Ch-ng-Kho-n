@@ -527,6 +527,9 @@ function chiTiet(m){
   <div class="muc"><h4>📰 Tin mới & tác động <span class="note">(${esc(pt.nguon_tin||"tự chấm")})</span></h4>
     ${pt.tom_tat_tin?`<div class="why" style="margin-bottom:8px">${esc(pt.tom_tat_tin)}</div>`:""}
     ${tin.length ? tin.slice(0,6).map(tinVM).join("") + (tin.length>6?gap(`Xem thêm ${tin.length-6} tin`, tin.slice(6).map(tinVM).join("")):"") : "<p class='note'>Chưa có tin riêng về mã trong 30 ngày.</p>"}</div>
+  ${(pt.vi_mo_ma||[]).length ? `<div class="muc"><h4>🌐 Vĩ mô tác động tới mã</h4><ul>${pt.vi_mo_ma.map(x=>{
+      const h = x.huong||"", c = /tích/.test(h) ? "tang" : /tiêu/.test(h) ? "giam" : "";
+      return `<li><b class="${c}">${/tích/.test(h)?"👍":/tiêu/.test(h)?"👎":"➖"} ${esc(x.yeu_to)}</b>${h?` <span class="note">(${esc(h)})</span>`:""}: ${esc(x.tac_dong||"")}</li>`;}).join("")}</ul></div>` : ""}
   ${ctckMa(m)}
   ${(m.su_kien||[]).length ? `<div class="muc"><h4>📅 Sự kiện doanh nghiệp</h4><ul>${m.su_kien.map(s=>`<li><b>${esc(s.ngay)}</b> ${esc(s.noi_dung)}</li>`).join("")}</ul></div>` : ""}
   <div class="muc"><h4>📌 Nhà đầu tư cần theo dõi</h4>${li([...(pt.can_chu_y||[]), ...(pt.theo_doi||[]), ...(pt.luu_y||[]).filter(x=>/MA50|đỉnh|Giá/.test(x))])}
