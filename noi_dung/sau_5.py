@@ -31,7 +31,7 @@ SAU = {
 "DRC": ("Cao su Đà Nẵng – săm lốp.", "Lốp radial xuất khẩu sang Mỹ|Nhu cầu lốp xe tải tăng", "Lốp Trung Quốc cạnh tranh", "Lốp radial", "Giá cao su, cao su tổng hợp"),
 "CSM": ("Casumina – săm lốp.", "Xuất khẩu lốp", "Biên mỏng, cạnh tranh", "Lốp radial", "Giá nguyên liệu"),
 # ================= MAY MẶC
-"TCM": ("Dệt may Thành Công – may mặc chuỗi khép kín, cổ đông Eclat (Đài Loan).", "Đơn hàng từ Eclat, khách Hàn|Chuỗi sợi – dệt – may", "Thuế đối ứng Mỹ|Biên thấp", "Mở rộng nhà máy", "Đơn hàng|Thuế Mỹ"),
+"TCM": ("Dệt may Thành Công – may mặc chuỗi khép kín, cổ đông lớn E-Land (Hàn Quốc, ~47%).", "Đơn hàng từ E-Land, khách Hàn|Chuỗi sợi – dệt – may", "Thuế đối ứng Mỹ|Biên thấp", "Mở rộng nhà máy", "Đơn hàng|Thuế Mỹ"),
 "TNG": ("TNG – may mặc xuất khẩu Thái Nguyên, khách hàng Mỹ, EU.", "Đơn hàng phục hồi|Mở rộng chuyền may", "Thuế đối ứng Mỹ|Nợ vay", "Nhà máy mới", "Đơn hàng"),
 "MSH": ("May Sông Hồng – may mặc, chăn ga gối; biên lợi nhuận cao, cổ tức lớn.", "Khách hàng Mỹ ổn định (Columbia...)|Biên cao nhất ngành|Cổ tức lớn", "Phụ thuộc thị trường Mỹ → thuế đối ứng", "Nhà máy mới", "Thuế Mỹ"),
 "VGT": ("Vinatex – tập đoàn dệt may Nhà nước.", "Quy mô lớn", "Biên thấp", "—", "Kim ngạch"),

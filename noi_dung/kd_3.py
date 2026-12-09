@@ -21,7 +21,7 @@ KD = {
 "DRC": "Sản xuất săm lốp ô tô, xe tải (lốp bias và lốp radial) – bán trong nước và xuất khẩu.",
 "CSM": "Sản xuất săm lốp xe máy, xe đạp, ô tô thương hiệu Casumina; xuất khẩu.",
 # ================= MAY MẶC
-"TCM": "Sản xuất sợi, vải và may quần áo xuất khẩu (khép kín); khách hàng Hàn Quốc, Nhật, Mỹ qua cổ đông Eclat.",
+"TCM": "Sản xuất sợi, vải và may quần áo xuất khẩu (khép kín); khách hàng Hàn Quốc, Nhật, Mỹ qua cổ đông lớn E-Land (Hàn Quốc, ~47%).",
 "TNG": "Nhận gia công và sản xuất quần áo (áo khoác, quần) xuất khẩu cho các thương hiệu Mỹ, EU (Decathlon, Columbia…).",
 "MSH": "May quần áo xuất khẩu cho thương hiệu Mỹ (Columbia, Haggar…) theo phương thức FOB và sản xuất chăn ga gối đệm Sông Hồng bán trong nước.",
 "VGT": "Tập đoàn dệt may Nhà nước: sợi, dệt, may qua nhiều công ty thành viên; lợi nhuận phần lớn từ công ty liên kết.",

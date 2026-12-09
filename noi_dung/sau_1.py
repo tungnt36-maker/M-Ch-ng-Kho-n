@@ -126,7 +126,7 @@ SAU = {
         "Tăng vốn mở rộng margin", "Thị phần|Nâng hạng"),
 "VCI": ("Vietcap – CTCK mạnh ngân hàng đầu tư, khách hàng tổ chức, phân tích; tự doanh danh mục chiến lược.",
         "Nâng hạng, IPO → mảng tư vấn, khách hàng tổ chức|Đội ngũ phân tích uy tín",
-        "Danh mục tự doanh tập trung (MSN, MWG…) → lợi nhuận biến động|Định giá cao",
+        "Danh mục tự doanh tập trung (FPT, KDH, MWG…) → lợi nhuận biến động|Định giá cao",
         "Tăng vốn|Ngân hàng đầu tư, IPO", "Lợi nhuận tự doanh|Các thương vụ IPO"),
 "SHS": ("SHS – CTCK miền Bắc liên quan SHB, mạnh tự doanh; cổ phiếu beta rất cao.",
         "Thị trường tốt → tự doanh lãi lớn|Thanh khoản cao, được đầu cơ",

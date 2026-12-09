@@ -32,7 +32,7 @@ MA = {
 "GAS": ("PV Gas", "Độc quyền thu gom, vận chuyển, phân phối khí; kinh doanh LPG, LNG.",
         "Vị thế độc quyền|Tiền mặt rất lớn, cổ tức cao|Kho LNG Thị Vải",
         "Sản lượng khí nội địa giảm dần|Giá dầu giảm thì lợi nhuận giảm", "Theo giá dầu và dự án Lô B", "LNG Thị Vải|Đường ống Lô B"),
-"PLX": ("Petrolimex", "Phân phối xăng dầu lớn nhất (~50% thị phần), vận tải, bảo hiểm PJICO, ngân hàng PG Bank (đã thoái).",
+"PLX": ("Petrolimex", "Phân phối xăng dầu lớn nhất (~50% thị phần), vận tải, bảo hiểm PJICO, đã thoái hết vốn PG Bank (4/2023).",
         "Mạng lưới cây xăng lớn nhất|Hưởng lợi khi giá dầu tăng (lãi tồn kho)",
         "Lợi nhuận bị giới hạn bởi điều hành giá|Thoái vốn nhà nước chậm", "Theo nghị định giá xăng dầu mới", ""),
 "PVS": ("Dịch vụ Kỹ thuật Dầu khí (PTSC)", "Dịch vụ kỹ thuật dầu khí, cơ khí – chế tạo, điện gió ngoài khơi, kho nổi FSO.",

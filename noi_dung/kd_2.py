@@ -53,7 +53,7 @@ KD = {
 "VIW": "Xây dựng công trình cấp thoát nước, đầu tư nhà máy nước.",
 # ================= DẦU KHÍ
 "GAS": "Mua khí từ các mỏ ngoài khơi, vận chuyển bằng đường ống và bán cho nhà máy điện (Phú Mỹ, Cà Mau), đạm, khu công nghiệp; kinh doanh LPG (gas bình), nhập khẩu LNG. Lợi nhuận tăng giảm theo giá dầu.",
-"PLX": "Nhập khẩu, mua từ nhà máy lọc dầu và bán xăng dầu qua chuỗi cây xăng lớn nhất cả nước (thị phần ~50%), bán cho doanh nghiệp, hàng không; thêm vận tải xăng dầu, gas, hóa dầu, sở hữu PG Bank.",
+"PLX": "Nhập khẩu, mua từ nhà máy lọc dầu và bán xăng dầu qua chuỗi cây xăng lớn nhất cả nước (thị phần ~50%), bán cho doanh nghiệp, hàng không; thêm vận tải xăng dầu, gas, hóa dầu, bảo hiểm PJICO (đã thoái hết vốn PG Bank năm 2023).",
 "PVS": "Làm dịch vụ cho các dự án dầu khí: chế tạo – lắp đặt chân đế, giàn khoan (cơ khí – xây lắp, lớn nhất), cho thuê tàu dịch vụ, kho nổi chứa dầu FSO/FPSO, cảng căn cứ; mới có chế tạo chân đế điện gió ngoài khơi.",
 "PVD": "Cho thuê giàn khoan tự nâng (kèm đội ngũ khoan) cho các công ty dầu khí trong và ngoài nước, dịch vụ giếng khoan. Doanh thu = giá thuê/ngày × số ngày giàn hoạt động.",
 "BSR": "Mua dầu thô, lọc ra xăng, dầu diesel, Jet A1, LPG, hạt nhựa tại nhà máy Dung Quất và bán cho các đầu mối (Petrolimex, PV Oil…). Lãi = chênh lệch giá sản phẩm − giá dầu thô (crack spread).",

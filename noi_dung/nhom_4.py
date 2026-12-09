@@ -30,7 +30,7 @@ MA = {
 "CTR": ("Viettel Construction", "Xây dựng hạ tầng viễn thông, cho thuê trạm BTS, giải pháp năng lượng.", "Tăng trưởng đều|Cho thuê hạ tầng (TowerCo)", "Định giá cao", "Theo tin 5G, hạ tầng", "TowerCo|Điện mặt trời áp mái"),
 "VTP": ("Viettel Post", "Chuyển phát, logistics.", "Mạng lưới rộng|Logistics", "Cạnh tranh TMĐT giao hàng", "Đầu cơ theo họ Viettel", "Logistics, trung tâm khai thác"),
 # ---------------- MAY MẶC
-"TCM": ("Dệt may Thành Công", "Sợi, dệt, may (cổ đông E-land).", "Chuỗi khép kín sợi – dệt – may", "Đơn hàng phụ thuộc Mỹ|Thuế đối ứng", "", ""),
+"TCM": ("Dệt may Thành Công", "Sợi, dệt, may (cổ đông lớn E-Land Hàn Quốc ~47%).", "Chuỗi khép kín sợi – dệt – may", "Đơn hàng phụ thuộc Mỹ|Thuế đối ứng", "", ""),
 "TNG": ("TNG", "May mặc xuất khẩu.", "Khách hàng lớn (Decathlon...)", "Biên mỏng|Thuế đối ứng", "", ""),
 "MSH": ("May Sông Hồng", "May xuất khẩu, chăn ga.", "Biên cao trong ngành|Cổ tức", "Phụ thuộc thị trường Mỹ", "", ""),
 "VGT": ("Vinatex", "Tập đoàn dệt may nhà nước.", "Quy mô", "Hiệu quả thấp", "", ""),

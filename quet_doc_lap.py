@@ -1429,8 +1429,19 @@ Trả về đúng JSON:
     return out
 
 
+def dau_nen(m):
+    """Dấu vân tay nội dung nền của mã: sửa điều kiện/luận điểm thì bài AI cũ bị bỏ."""
+    import hashlib
+    pt = m["pt"]
+    x = json.dumps([pt.get(k) for k in ("kinh_doanh", "vi_the", "huong_loi", "kho_khan_rieng", "dk_tot", "dk_xau")], ensure_ascii=False)
+    return hashlib.md5(x.encode("utf-8")).hexdigest()[:10]
+
+
 def ai_ma(m, vm_nhom):
+    dau = dau_nen(m)
     c = doc_cache(m["ma"], "ai2")
+    if c and c.get("_dau") != dau:
+        c = None
     if c:
         ap_ai(m, c)
         return
@@ -1473,7 +1484,7 @@ Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") K
                   "(tối đa 6 tin mới nhất tìm được). Chỉ trả về JSON, không giải thích thêm.")
         j, nguon = ai_tim(pr_tim, 3500)
         if j:
-            j["_nguon"] = nguon
+            j["_nguon"], j["_dau"] = nguon, dau
             ghi_cache(m["ma"], "ai2", j)
             ap_ai(m, j)
             return
@@ -1482,11 +1493,14 @@ Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") K
         return
     j = ai(pr, 4000) if con_ai() else None
     if j:
+        j["_dau"] = dau
         ghi_cache(m["ma"], "ai2", j)
         ap_ai(m, j)
         return
     # 3) Hết lượt: dùng bài Gemini gần nhất (≤7 ngày), không có thì giữ nhận xét của Python
     cu = cache_cu(m["ma"], "ai2")
+    if cu and cu.get("_dau") != dau:      # bài cũ viết theo nội dung nền đã sửa → bỏ
+        cu = None
     if cu:
         ap_ai(m, cu)
         m["pt"]["nguon_tin"] = "AI Gemini (bản gần nhất)"
