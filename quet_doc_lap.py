@@ -1458,7 +1458,7 @@ def dau_nen(m):
     import hashlib
     pt = m["pt"]
     x = json.dumps([pt.get(k) for k in ("kinh_doanh", "vi_the", "huong_loi", "kho_khan_rieng", "dk_tot", "dk_xau")], ensure_ascii=False)
-    return "v2" + hashlib.md5(x.encode("utf-8")).hexdigest()[:10]
+    return "v3" + hashlib.md5(x.encode("utf-8")).hexdigest()[:10]
 
 
 def ai_ma(m, vm_nhom, vm_c=()):
@@ -1480,7 +1480,7 @@ def ai_ma(m, vm_nhom, vm_c=()):
 Viết tiếng Việt dễ hiểu, cụ thể, chỉ dùng dữ liệu dưới đây, không bịa số, không khuyến nghị mua bán.
 Kinh doanh chính: {pt.get('kinh_doanh','')}
 Luận điểm cốt lõi đã có (KHÔNG viết lại, chỉ dùng để đối chiếu tin): vị thế: {pt.get('vi_the','')}; hưởng lợi: {pt.get('huong_loi')}; khó khăn: {pt.get('kho_khan_rieng')}
-KQKD gần nhất: {q[-200:] if q else 'chưa có'}
+KQKD các quý gần nhất (% so cùng kỳ): {q[-400:] if q else 'chưa có'}
 Điều kiện thuận lợi: {pt.get('dk_tot') or NEN.DK_NGANH.get(m['nhom'], ([], []))[0]}
 Điều kiện khó khăn: {pt.get('dk_xau') or NEN.DK_NGANH.get(m['nhom'], ([], []))[1]}
 Máy tự chấm (định giá, xu hướng, nợ vay): {json.dumps(m.get('nhin_nhanh') or {}, ensure_ascii=False)}
@@ -1495,12 +1495,18 @@ Tin vĩ mô chung của nền kinh tế:
 
 Trả về đúng JSON:
 {{"tom_tat_tin":"4-6 câu: tuần này có tin gì đáng chú ý về mã và ngành, tin nào nóng nhất; nói thêm bối cảnh vĩ mô hiện tại đang hỗ trợ hay gây áp lực cho mã; tác động chung là tích cực hay tiêu cực",
+"nguyen_nhan":{{"chinh":"2-3 câu: NGUYÊN NHÂN CHÍNH khiến {m['ma']} đang thuận lợi hay khó khăn lúc này – nêu cụ thể sự kiện, dự án, sản phẩm, con số, yếu tố vĩ mô; không nhắc lại số liệu thống kê suông",
+"kinh_doanh":"1-2 câu: VÌ SAO lợi nhuận quý gần nhất tăng/giảm (doanh thu, giá bán, biên gộp, chi phí lãi vay, dự phòng, bàn giao dự án, khoản bất thường…)",
+"gia":"1-2 câu: VÌ SAO giá cổ phiếu đang tăng/giảm/đi ngang (tin, kết quả kinh doanh, ngành, thị trường chung, cổ đông lớn bán…)",
+"dinh_gia":"1 câu: VÌ SAO thị trường đang định giá mã rẻ/đắt so với lịch sử",
+"dong_tien":"1 câu: VÌ SAO khối ngoại/tự doanh đang mua hoặc bán (bỏ trống nếu không có căn cứ)"}},
 "vi_mo_ma":[{{"yeu_to":"tên yếu tố vĩ mô ngắn gọn","huong":"tích cực|tiêu cực|trung tính","tac_dong":"1-2 câu: yếu tố này đang diễn biến ra sao và tác động cụ thể tới doanh thu, lợi nhuận, chi phí vốn hoặc định giá của {m['ma']}"}}],
 "tac_dong_tin":[{{"tieu_de":"giữ nguyên tiêu đề (tối đa 6 tin nóng nhất)","muc_do":"tích cực|tiêu cực|trung tính","tac_dong":"1-2 câu: tác động tới lợi nhuận, dòng tiền, giá cổ phiếu"}}],
 "cung_co":"1-2 câu: tin mới củng cố hay làm yếu luận điểm hưởng lợi/khó khăn ở trên",
 "nhan_dinh_ctck":"2-3 câu tóm tắt các CTCK đang nhìn doanh nghiệp thế nào (bỏ trống nếu không có báo cáo)",
 "can_chu_y":["2-3 điều cần chú ý ngay từ tin mới: sự kiện sắp tới, mốc giá, rủi ro"],
 "dk_danh_dau":[{{"dk":"chép NGUYÊN VĂN từng điều kiện thuận lợi/khó khăn ở trên","trang_thai":"đang xảy ra|một phần|chưa|không rõ","ly_do":"dưới 15 chữ, dẫn tin/số liệu làm căn cứ"}}]}}
+QUY TẮC nguyên nhân: "nguyen_nhan" phải giải thích LÝ DO thật (dựa vào tin, báo cáo CTCK, đặc thù kinh doanh của doanh nghiệp), không viết kiểu "cần xem do chi phí"; không có căn cứ thì để chuỗi rỗng, không bịa.
 QUY TẮC vĩ mô: "vi_mo_ma" ghi 3-5 yếu tố vĩ mô ảnh hưởng thật tới mã này, chọn trong: {VM_YEU_CAU}; ưu tiên yếu tố có tin làm căn cứ, chỉ nói đúng mức, không bịa số.
 QUY TẮC đánh dấu: điều kiện có nhiều ý (ngăn bởi dấu phẩy) thì chỉ ghi "đang xảy ra" khi Ý CHÍNH (ý đầu) đúng; chỉ ý phụ đúng thì ghi "một phần".
 Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") KHÔNG được cùng "đang xảy ra". Không có tin/số liệu làm căn cứ thì ghi "không rõ"."""
@@ -1509,6 +1515,7 @@ Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") K
         pr_tim = (f"Dùng Google Search tìm TIN MỚI NHẤT (30 ngày gần đây, hôm nay {dt.date.today():%d/%m/%Y}) về cổ phiếu {m['ma']} – {m['ten']} "
                   "trên báo tài chính uy tín Việt Nam (CafeF, Vietstock, VnEconomy, Báo Đầu tư, Người Quan Sát, Thanh Niên, VnExpress…): "
                   "kết quả kinh doanh, dự án, hợp đồng, cổ tức, phát hành, giao dịch cổ đông lớn, pháp lý, nhận định CTCK; "
+                  "tìm rõ NGUYÊN NHÂN lợi nhuận quý gần nhất tăng/giảm và vì sao giá cổ phiếu biến động; "
                   "đồng thời tìm bối cảnh VĨ MÔ mới nhất tác động tới ngành của mã (lãi suất, tỷ giá, tín dụng, tăng trưởng, chính sách, giá hàng hóa, thuế Mỹ, dòng vốn ngoại). "
                   "Bỏ qua bài tổng hợp nhiều mã chỉ nhắc thoáng qua. Chỉ dùng tin có thật tìm được, không bịa.\n\n" + pr +
                   '\n\nThêm khóa "tin_moi":[{"tieu_de":"","ngay":"dd/mm/yyyy","nguon":"tên báo","muc_do":"tích cực|tiêu cực|trung tính","tac_dong":"1-2 câu"}] '
@@ -1543,6 +1550,9 @@ def ap_ai(m, j):
     for k in ("tom_tat_tin", "cung_co", "nhan_dinh_ctck"):
         if j.get(k):
             pt[k] = j[k]
+    nn = j.get("nguyen_nhan")
+    if isinstance(nn, dict) and any(isinstance(v, str) and v.strip() for v in nn.values()):
+        pt["nguyen_nhan"] = {k: v.strip() for k, v in nn.items() if isinstance(v, str) and v.strip()}
     vmm = [x for x in (j.get("vi_mo_ma") or []) if isinstance(x, dict) and x.get("yeu_to")]
     if vmm:
         pt["vi_mo_ma"] = vmm[:5]
