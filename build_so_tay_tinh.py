@@ -212,11 +212,35 @@ def tao_du_lieu():
     return du_lieu
 
 
-def xuat_html(du_lieu, ten="So tay ma co phieu.html"):
+def _ban_nhe(m):
+    """Phần nhỏ của 1 mã đủ cho danh sách, bộ lọc, tờ lịch; phần chi tiết nằm ở ma/<MÃ>.json, bấm vào mới tải."""
+    nhe = {k: v for k, v in m.items() if k not in ("pt", "dinh_gia", "tin_tuc", "ctck", "kqkd", "nganh_mt")}
+    pt = m.get("pt") or {}
+    nhe["pt"] = {"uu_diem": (pt.get("uu_diem") or [])[:1],
+                 "tin_tuc_pt": [{"muc_do": x.get("muc_do")} for x in (pt.get("tin_tuc_pt") or [])[:1] if isinstance(x, dict)]}
+    if m.get("ctck"):
+        nhe["ctck"] = {"dong_thuan": (m["ctck"] or {}).get("dong_thuan")}
+    nhe["kqkd"] = [{"gln": q.get("gln")} for q in (m.get("kqkd") or [])[-2:] if isinstance(q, dict)]
+    return nhe
+
+
+def xuat_html(du_lieu, ten="So tay ma co phieu.html", ten_web="index.html"):
+    """Ghi 2 bản: `ten` đủ dữ liệu trong 1 file (mở bằng bấm đúp trên máy) và
+    `ten_web` bản nhẹ cho GitHub Pages: chi tiết từng mã tách ra ma/<MÃ>.json, bấm vào mã mới tải → mở trang nhanh."""
+    import hashlib, shutil
     mau = (GOC / "template.html").read_text(encoding="utf-8")
-    js = json.dumps(du_lieu, ensure_ascii=False).replace("</", "<\\/")
+    nhung = lambda d: mau.replace("/*__DU_LIEU__*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/"))
     out = GOC / ten
-    out.write_text(mau.replace("/*__DU_LIEU__*/null", js), encoding="utf-8")
+    out.write_text(nhung(du_lieu), encoding="utf-8")
+    if ten_web:
+        thu_muc = GOC / "ma"
+        shutil.rmtree(thu_muc, ignore_errors=True)
+        thu_muc.mkdir()
+        for m in du_lieu["ma"]:
+            (thu_muc / f"{m['ma']}.json").write_text(json.dumps(m, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        web = dict(du_lieu, ma=[_ban_nhe(m) for m in du_lieu["ma"]])
+        web["tach"] = hashlib.md5(json.dumps(du_lieu["ma"], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
+        (GOC / ten_web).write_text(nhung(web), encoding="utf-8")
     return out
 
 

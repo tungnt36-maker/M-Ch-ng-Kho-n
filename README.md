@@ -24,5 +24,6 @@ Bấm đúp **cai_dat.bat**: chép vào `%USERPROFILE%\SoTayMa`, tạo 2 biểu 
 - AI Gemini (tùy chọn): tạo file `khoa_gemini.txt`, mỗi dòng 1 khóa
 
 ## Đăng GitHub
+Bản web (`index.html`) nhẹ: chi tiết từng mã nằm ở `ma/<MÃ>.json`, bấm vào mã mới tải. `So tay ma co phieu.html` vẫn đủ dữ liệu trong 1 file để mở trên máy.
 Upload cả thư mục lên repo Public → Settings → Pages bật branch `main`.
 Quét tự động 6h sáng thứ Bảy (tab Actions → Run workflow để chạy ngay). Khóa Gemini: Secrets → `GEMINI_API_KEY`.

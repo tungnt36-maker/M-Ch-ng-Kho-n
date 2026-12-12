@@ -459,13 +459,32 @@ function veTien(){
 
 // ---------------- trang đọc 1 mã
 let maDang = null;
+// Bản web: chi tiết từng mã nằm ở ma/<MÃ>.json, bấm vào mới tải (trang chính nhẹ, mở nhanh)
+const DANG_TAI = {};
+function taiMa(ma){
+  const m = MA[ma];
+  if (!D.tach || !m || m.__du) return Promise.resolve();
+  return DANG_TAI[ma] ||= fetch(`ma/${encodeURIComponent(ma)}.json?v=${D.tach}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(x => { Object.assign(m, x); m.__du = 1; })
+    .catch(e => { delete DANG_TAI[ma]; throw e; });
+}
+function taiTruoc(i){ [i+1, i-1, i+2].forEach(k => { const x = dsHienTai[k]; if (x) taiMa(x).catch(() => {}); }); }
+$("#listBody").addEventListener("pointerdown", e => { const b = e.target.closest("[data-ma]"); if (b) taiMa(b.dataset.ma).catch(() => {}); }, {passive:true});
 function moMa(ma){
   const m = MA[ma]; if (!m) return di("tatca");
   maDang = ma;
   if (!dsHienTai.includes(ma)) { dsHienTai = (theoNhom[m.nhom]||[]).map(x=>x.ma); tenDs = m.nhom; hashDs = "n=" + m.nhom; }
   $("#listView").hidden = true; $("#readView").hidden = false;
-  $("#reader").innerHTML = chiTiet(m);
+  if (D.tach && !m.__du) {
+    $("#reader").innerHTML = `<div class="muc"><h4>${esc(ma)} · ${esc(m.ten||"")}</h4><p class="note">⏳ Đang tải số liệu chi tiết…</p></div>`;
+    taiMa(ma).then(() => { if (maDang === ma) moMa(ma); }, () => {
+      if (maDang !== ma) return;
+      $("#reader").innerHTML = `<div class="muc"><h4>${esc(ma)}</h4><p class="note">Chưa tải được số liệu (mạng yếu hoặc đang offline).</p><button class="btn solid" type="button" id="thuLai">Thử lại</button></div>`;
+      $("#thuLai").onclick = () => moMa(ma);
+    });
+  } else $("#reader").innerHTML = chiTiet(m);
   const i = dsHienTai.indexOf(ma);
+  taiTruoc(i);
   $("#rPos").textContent = `${i+1}/${dsHienTai.length} · ${tenDs}`;
   ["rPrev","rPrev2"].forEach(id => $("#"+id).disabled = i <= 0);
   ["rNext","rNext2"].forEach(id => $("#"+id).disabled = i >= dsHienTai.length-1);
@@ -875,7 +894,7 @@ veMucLuc(); route();
   }
   if (!navigator.onLine) tt.textContent = "📴 Đang xem bản lưu offline";
   // Lưu offline giống Sổ tay mẹo vặt: lưu trang vào bộ nhớ trình duyệt, không tải file
-  const bt = document.getElementById("btnTai"), KHO = "so-tay-ma-v2";
+  const bt = document.getElementById("btnTai"), KHO = "so-tay-ma-v3";
   const daLuu = () => { bt.textContent = "✅ Đã lưu offline"; bt.disabled = false; tt.textContent = "Mất mạng vẫn mở được – bấm lại để cập nhật bản mới"; };
   if (web && "serviceWorker" in navigator && window.caches) {
     bt.hidden = false;
@@ -883,7 +902,14 @@ veMucLuc(); route();
     bt.onclick = () => {
       bt.disabled = true; tt.textContent = "Đang lưu…";
       caches.open(KHO).then(c => fetch("./", {cache: "reload"}).then(r => { if (!r.ok) throw 0; return Promise.all([c.put("./", r.clone()), c.put("./index.html", r)]); })
-        .then(() => Promise.all(["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {})))))
+        .then(() => Promise.all(["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {}))))
+          .then(() => { if (!D.tach) return;            // bản web: lưu luôn chi tiết từng mã để offline mở được hết
+            const ds = D.ma.map(m => m.ma); let xong = 0;
+            const chay = () => { const ma = ds.shift(); if (!ma) return;
+              const u = `ma/${encodeURIComponent(ma)}.json?v=${D.tach}`;
+              return c.match(u).then(h => h || fetch(u).then(r => r.ok && c.put(u, r))).catch(() => {})
+                .then(() => { xong++; tt.textContent = `Đang lưu… ${xong}/${D.ma.length} mã`; return chay(); }); };
+            return Promise.all([chay(), chay(), chay(), chay()]); }))
         .then(daLuu).catch(() => { bt.disabled = false; bt.textContent = "📥 Lưu để xem offline"; tt.textContent = "Chưa lưu được, kiểm tra mạng rồi thử lại"; });
     };
   }
