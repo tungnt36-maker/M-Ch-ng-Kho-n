@@ -8,19 +8,20 @@ from pathlib import Path
 
 GOC = Path(__file__).resolve().parent
 sys.path.insert(0, str(GOC / "noi_dung"))
-import nhom_1, nhom_2, nhom_3, nhom_4
-import sau_1, sau_2, sau_3, sau_4, sau_5, sau_6
-import kd_1, kd_2, kd_3
-KD = {**kd_1.KD, **kd_2.KD, **kd_3.KD}
+import nhom_1, nhom_2, nhom_3, nhom_4, nhom_5
+import sau_1, sau_2, sau_3, sau_4, sau_5, sau_6, sau_7
+import kd_1, kd_2, kd_3, kd_4
+KD = {**kd_1.KD, **kd_2.KD, **kd_3.KD, **kd_4.KD}
 from nganh_sau import NGANH_SAU
 from vi_mo_nganh import VI_MO_NGANH
 from dk_nganh import DK_NGANH
-import dk_ma
-SAU = {**sau_1.SAU, **sau_2.SAU, **sau_3.SAU, **sau_4.SAU, **sau_5.SAU, **sau_6.SAU}
+import dk_ma, dk_ma_2
+dk_ma.DK.update(dk_ma_2.DK)   # 12/2026: điều kiện riêng 29 mã bổ sung
+SAU = {**sau_1.SAU, **sau_2.SAU, **sau_3.SAU, **sau_4.SAU, **sau_5.SAU, **sau_6.SAU, **sau_7.SAU}
 from nhom_nganh import xep_nhom, THU_TU
 from nganh import tra_nganh
 
-MA = {**nhom_1.MA, **nhom_2.MA, **nhom_3.MA, **nhom_4.MA}
+MA = {**nhom_1.MA, **nhom_2.MA, **nhom_3.MA, **nhom_4.MA, **nhom_5.MA}
 CHUA_RO = nhom_4.CHUA_RO
 NGAY = "05/12/2026"
 
@@ -28,7 +29,7 @@ NGAY = "05/12/2026"
 KHAC = {
     "BÁN LẺ": ["MWG", "FRT", "DGW", "PNJ"],
     "THỰC PHẨM, NÔNG NGHIỆP": ["MSN", "VNM", "SAB", "KDC", "MCH", "QNS", "SBT", "PAN", "BAF", "DBC", "HNG", "HAG",
-                                      "NAF", "HNM", "VHE", "TSC", "ABS", "HSL"],
+                                      "NAF", "HNM", "VHE", "TSC", "ABS", "HSL", "LSS"],
     "BẢO HIỂM, TÀI CHÍNH": ["BVH", "MIG", "BMI", "EVF"],
     "Ô TÔ, CÔNG NGHIỆP, VẬT LIỆU": ["HAX", "CTF", "HHS", "VEA", "SHI", "NSH", "PAC", "NAG", "VVS", "HVH", "PTB", "TTF",
                                            "MSR", "KSV", "AAH", "DHC", "HHP", "MZG"],
