@@ -1528,7 +1528,8 @@ Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") K
             ap_ai(m, j)
             return
     # 2) Gemini phân tích tin Python đã quét (không tìm thêm)
-    if not m["tin_tuc"] and not (m.get("ctck") or {}).get("ds") and not vm_nhom:
+    # mã nhỏ ít tin: vẫn cho AI viết câu chuyện từ KQKD + ngành + vĩ mô chung, khỏi để trống mục Gemini
+    if not m["tin_tuc"] and not (m.get("ctck") or {}).get("ds") and not vm_nhom and not vm_c:
         return
     j = ai(pr, 4000) if con_ai() else None
     if j:
