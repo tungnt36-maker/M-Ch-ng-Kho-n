@@ -1410,8 +1410,11 @@ def vi_mo_nganh(d):
         tom, tl2, kk2, tdm = _vmn_python(nhom, ds_ma, bc, tin, tl, kk)
         o = {"thuan_loi": tl2, "kho_khan": kk2, "chinh_sach": cs, "tom_tat": tom, "tac_dong_ma": tdm,
              "so_lieu": tom, "nguon": "Python tổng hợp từ báo cáo CTCK, tin báo, giá & dòng tiền"}
-        c = doc_cache(_slug(nhom), "vmn") if KHOA else None
+        khoa = ["bc:" + _khoa_tin({"tieu_de": f"{b.get('ngay','')}{b.get('ctck','')}{b.get('tieu_de','')}"}) for b in bc[:10]] + [_khoa_tin(t) for t in tin[:12]]
+        c = doc_ai_luu(_slug(nhom), "vmn") if KHOA else None
         if c and c.get("_v") != 2:
+            c = None
+        if c and not con_dung_duoc(c, _slug(nhom), "vmn", khoa):   # có tin/báo cáo ngành mới → viết lại
             c = None
         if KHOA and not c and (bc or tin) and con_ai():
             ma = ", ".join(m["ma"] for m in ds_ma)
@@ -1434,7 +1437,7 @@ Trả về đúng JSON:
 "tac_dong_ma":"2-3 câu: mã nào trong nhóm hưởng lợi / chịu ảnh hưởng nhiều nhất và vì sao"}}"""
             c = ai(pr, 3000)
             if c:
-                c["_v"] = 2
+                c["_v"], c["_tin"] = 2, sorted(set(khoa))
                 ghi_cache(_slug(nhom), "vmn", c)
         moi = bool(c)
         if not c and KHOA:
@@ -1461,14 +1464,68 @@ def dau_nen(m):
     return "v4" + hashlib.md5(x.encode("utf-8")).hexdigest()[:10]
 
 
+AI_DEM = {"dung_lai": 0, "viet_moi": 0}
+LUU_AI_NGAY = 30      # bài AI giữ tối đa 30 ngày; trong thời gian đó chỉ viết lại khi có tin mới
+
+
+def _khoa_tin(t):
+    return re.sub(r"\W+", "", (t.get("tieu_de") or "").lower())[:60]
+
+
+def doc_ai_luu(ten, loai):
+    """Bài AI đã viết (không tính hạn 20 giờ) – dùng lại nếu chưa có tin mới."""
+    f = CACHE / f"{ten}_{loai}.json"
+    if not f.exists() or time.time() - f.stat().st_mtime > LUU_AI_NGAY * 86400:
+        return None
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def con_dung_duoc(c, ten, loai, khoa):
+    """True nếu bài AI cũ vẫn dùng được: không có tin/báo cáo/quý mới so với lúc viết.
+    Bài cũ chưa ghi danh sách tin (bản trước) thì nhận luôn danh sách hôm nay, khỏi tốn lượt viết lại."""
+    if c is None:
+        return False
+    if "_tin" not in c:
+        c["_tin"] = sorted(set(khoa))
+        ghi_cache_giu_gio(ten, loai, c)
+        return True
+    return not (set(khoa) - set(c["_tin"]))
+
+
+def ghi_cache_giu_gio(ten, loai, d):
+    """Ghi lại file cache nhưng giữ nguyên giờ viết bài (để hạn 30 ngày tính từ lúc AI viết)."""
+    f = CACHE / f"{ten}_{loai}.json"
+    try:
+        tg = f.stat()
+        f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        os.utime(f, (tg.st_atime, tg.st_mtime))
+    except Exception:
+        pass
+
+
+def khoa_tin_ma(m):
+    """Dấu hiệu 'có gì mới' của 1 mã: tiêu đề tin doanh nghiệp, báo cáo CTCK, quý KQKD mới nhất."""
+    k = [_khoa_tin(t) for t in (m.get("tin_tuc") or [])[:10] if t.get("tieu_de")]
+    k += ["bc:" + _khoa_tin({"tieu_de": f"{b.get('ngay','')}{b.get('ctck','')}{b.get('tieu_de','')}"}) for b in ((m.get("ctck") or {}).get("ds") or [])[:8]]
+    if m.get("kqkd"):
+        k.append("q:" + str(m["kqkd"][-1].get("ky", "")))
+    return k
+
+
 def ai_ma(m, vm_nhom, vm_c=()):
     dau = dau_nen(m)
-    c = doc_cache(m["ma"], "ai2")
+    khoa = khoa_tin_ma(m)
+    c = doc_ai_luu(m["ma"], "ai2")
     if c and c.get("_dau") != dau:
         c = None
-    if c:
+    if con_dung_duoc(c, m["ma"], "ai2", khoa):      # không có tin mới → dùng lại bài cũ, không tốn lượt
         ap_ai(m, c)
+        AI_DEM["dung_lai"] += 1
         return
+    AI_DEM["viet_moi"] += 1
     pt = m["pt"]
     q = "; ".join(f"{x['ky']}: DT {x['dt']} tỷ ({x['gdt']}%), LN {x['ln']} tỷ ({x['gln']}%)" for x in m["kqkd"])
     tin = "\n".join(f"- {t['ngay']} [{t.get('nguon','')}] {t['tieu_de']}" + (f" – {t['tom_tat'][:160]}" if t.get('tom_tat') else "") for t in m["tin_tuc"][:10])
@@ -1523,7 +1580,7 @@ Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") K
                   "(tối đa 6 tin mới nhất tìm được). Chỉ trả về JSON, không giải thích thêm.")
         j, nguon = ai_tim(pr_tim, 3500)
         if j:
-            j["_nguon"], j["_dau"] = nguon, dau
+            j["_nguon"], j["_dau"], j["_tin"] = nguon, dau, sorted(set(khoa))
             ghi_cache(m["ma"], "ai2", j)
             ap_ai(m, j)
             return
@@ -1533,7 +1590,7 @@ Hai điều kiện ngược nhau (ví dụ "giá X tăng" và "giá X giảm") K
         return
     j = ai(pr, 4000) if con_ai() else None
     if j:
-        j["_dau"] = dau
+        j["_dau"], j["_tin"] = dau, sorted(set(khoa))
         ghi_cache(m["ma"], "ai2", j)
         ap_ai(m, j)
         return
@@ -1702,7 +1759,9 @@ def main(gioi_han=0):
         d["hut_tien"].update({"kn_mua": top("khoi_ngoai", 1), "kn_ban": top("khoi_ngoai", -1),
                               "td_mua": top("tu_doanh", 1), "td_ban": top("tu_doanh", -1)})
     co_so = sum(1 for m in ds if m["gia_dl"])
-    d["chan_doan_ai"] = {"so_khoa": len(KHOA), "model": {k[-4:]: v for k, v in _MODEL.items()}, "loi": AI_LOI,
+    if KHOA:
+        log(f"AI từng mã: dùng lại {AI_DEM['dung_lai']} bài (chưa có tin mới), {AI_DEM['viet_moi']} mã có tin mới cần AI viết lại")
+    d["chan_doan_ai"] = {"dung_lai": AI_DEM["dung_lai"], "viet_moi": AI_DEM["viet_moi"], "so_khoa": len(KHOA), "model": {k[-4:]: v for k, v in _MODEL.items()}, "loi": AI_LOI,
                          "ma_ai": sum(1 for m in ds if str(m["pt"].get("nguon_tin", "")).startswith("AI"))}
     if KHOA:
         log("Chẩn đoán Gemini:", json.dumps(d["chan_doan_ai"], ensure_ascii=False)[:600])
