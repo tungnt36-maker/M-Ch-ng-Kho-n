@@ -26,4 +26,4 @@ Bấm đúp **cai_dat.bat**: chép vào `%USERPROFILE%\SoTayMa`, tạo 2 biểu 
 ## Đăng GitHub
 Bản web (`index.html`) nhẹ: chi tiết từng mã nằm ở `ma/<MÃ>.json`, bấm vào mã mới tải. `So tay ma co phieu.html` vẫn đủ dữ liệu trong 1 file để mở trên máy.
 Upload cả thư mục lên repo Public → Settings → Pages bật branch `main`.
-Quét tự động 6h sáng thứ Bảy (tab Actions → Run workflow để chạy ngay). Khóa Gemini: Secrets → `GEMINI_API_KEY`.
+Quét tự động 6 lần/ngày: 07:13, 10:13, 12:43, 15:23, 18:13, 21:43 giờ VN (tab Actions → Run workflow để chạy ngay). Mỗi lượt lấy tin mới; mã không có tin mới thì giữ bài AI cũ, không gọi Gemini lại; KQKD và chỉ số lấy 1 lần/ngày. Khóa Gemini: Secrets → `GEMINI_API_KEY`.

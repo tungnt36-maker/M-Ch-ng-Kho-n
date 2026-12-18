@@ -2,7 +2,14 @@ name: Quét sổ tay mã mỗi ngày
 
 on:
   schedule:
-    - cron: "45 10 * * *"   # 17h45 giờ VN, mỗi ngày
+    # 6 lần/ngày (giờ UTC = giờ VN - 7): 07:13, 10:13, 12:43, 15:23, 18:13, 21:43 giờ VN
+    # Mỗi lần chỉ lấy tin mới; mã nào không có tin mới thì giữ nguyên bài phân tích AI cũ (không gọi Gemini lại)
+    - cron: "13 0 * * *"
+    - cron: "13 3 * * *"
+    - cron: "43 5 * * *"
+    - cron: "23 8 * * *"
+    - cron: "13 11 * * *"
+    - cron: "43 14 * * *"
   workflow_dispatch:         # bấm Run workflow để quét ngay
 
 permissions:

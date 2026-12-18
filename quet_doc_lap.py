@@ -90,7 +90,8 @@ def so(x):
 
 # ---------------------------------------------------------------- BỘ NHỚ ĐỆM
 CACHE = GOC / "cache"
-TTL = {"kqkd": 20 * 3600, "chiso": 20 * 3600, "tin": 20 * 3600, "dongtien": 10 * 3600, "ai": 20 * 3600, "ai2": 20 * 3600, "tkquy": 20 * 3600, "vmn": 20 * 3600}
+TTL = {"kqkd": 20 * 3600, "chiso": 20 * 3600, "tin": 2 * 3600,   # tin: quét lại mỗi lượt (6 lượt/ngày); KQKD, chỉ số: 1 lần/ngày
+       "dongtien": 10 * 3600, "ai": 20 * 3600, "ai2": 20 * 3600, "tkquy": 20 * 3600, "vmn": 20 * 3600}
 SO_PHIEN = 5 * 260 + 20         # ~5 năm giá ngày để tính định giá P/E, P/B
 CHUOI, TKQ = {}, {}             # chuỗi giá & số liệu quý theo mã (dùng cho định giá, RS)
 SO_QUY = 9                      # số quý KQKD hiển thị
